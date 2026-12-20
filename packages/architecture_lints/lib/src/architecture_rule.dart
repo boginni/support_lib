@@ -7,7 +7,15 @@ abstract class ArchitectureRule extends AnalysisRule {
     required super.description,
     required String problem,
     required String correction,
-  }) : diagnosticCode = LintCode(name, problem, correctionMessage: correction);
+  }) : diagnosticCode = LintCode(
+         name,
+         namedProblem(name, problem),
+         correctionMessage: correction,
+       );
+
+  /// Every message starts with the rule's name, so it is found in the
+  /// README and turned off by it, whatever shows the message.
+  static String namedProblem(String name, String problem) => '$name: $problem';
 
   @override
   final LintCode diagnosticCode;

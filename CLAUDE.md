@@ -18,8 +18,8 @@ Code that more than one project uses, or is about to:
 The projects that use these packages:
 - `../project_tracker` (`feature_file_picker`, `feature_custom_file_picker`)
 - `../music_lib` (`feature_custom_file_picker`, in its `media_file_picker`)
-- `../vaibe_piano` and `../music_transcriber` (`feature_file_picker`, `feature_custom_file_picker`)
-- `../resource_monitor` (`feature_custom_file_picker`, only its components, in the storage page)
+- `../vaibe_piano` and `../music_transcriber` (`feature_file_picker`, `feature_custom_file_picker`; `feature_open_with` in `../vaibe_piano`)
+- `../resource_monitor` (`feature_custom_file_picker`, only its components, in its `packages/feature_storage`)
 - `../feature_lib` (`error_handler_with_result` in its feature packages too, so a change there reaches every project using those; `feature_url_opener` in its `feature_auth`)
 - Every project below and above (`architecture_lints`, through `plugins:` in their `analysis_options.yaml`: a stricter rule there shows up as warnings, never as a broken build). List them with `grep -l architecture_lints ../*/analysis_options.yaml ../*/xpackages/*/analysis_options.yaml`
 - `error_handler_with_result` and `custom_go_router`: every Flutter project next to this folder built from `../app_template`, and the template itself. List them with `grep -l feature_support_lib ../*/pubspec.yaml ../*/packages/*/pubspec.yaml ../*/xpackages/*/pubspec.yaml`. `../vaibe_roles` still has its own copies: its GitHub job can't reach this folder.

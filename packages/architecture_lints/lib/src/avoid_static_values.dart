@@ -17,7 +17,7 @@ class AvoidStaticValues extends AnalysisRule {
 
   static const _code = LintCode(
     'avoid_static_values',
-    "'{0}' is a static value inside '{1}'.",
+    "avoid_static_values: '{0}' is a static value inside '{1}'.",
     correctionMessage:
         'Receive it through the constructor, or move it to the entity or '
         'settings class it describes.',

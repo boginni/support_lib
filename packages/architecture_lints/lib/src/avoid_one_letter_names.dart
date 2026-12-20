@@ -12,8 +12,8 @@ class AvoidOneLetterNames extends ArchitectureRule {
     : super(
         name: 'avoid_one_letter_names',
         description:
-            'A name has more than one letter, except i, x and y, and in '
-            'one-line closures.',
+            'A name has more than one letter, except i, x and y as numbers '
+            '(an index, a coordinate), and in one-line closures.',
         problem: "'{0}' is one letter, so it says nothing.",
         correction: 'Name it after what it holds.',
       );
@@ -41,10 +41,17 @@ class _Visitor extends NamedVariableVisitor {
   @override
   void checkVariable(Token name, DartType? type) {
     final isOneLetter = RegExp(r'^[a-zA-Z]$').hasMatch(name.lexeme);
+    final isNumber =
+        type != null &&
+        (type.isDartCoreInt || type.isDartCoreDouble || type.isDartCoreNum);
+    final isFineForNumber =
+        isNumber && lettersFineForNumbers.contains(name.lexeme);
 
-    if (context.isInLibDir &&
-        isOneLetter &&
-        !wordsFineAlone.contains(name.lexeme)) {
+    if (context.isInLibDir == false || isFineForNumber) {
+      return;
+    }
+
+    if (isOneLetter) {
       rule.reportAtToken(name, arguments: [name.lexeme]);
     }
   }
@@ -55,6 +62,7 @@ class _Visitor extends NamedVariableVisitor {
     DartType? type, {
     required bool isNamed,
     required bool isOfOneLineClosure,
+    required bool isOfSetter,
   }) {
     if (!isOfOneLineClosure) {
       checkVariable(name, type);

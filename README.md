@@ -8,6 +8,7 @@ Packages shared by every project: the common infrastructure (results and failure
 | `custom_go_router` | Typed routes over `go_router`: `AppRouteConfig`, `AppRoute`, `goToRoute` / `pushRoute`. |
 | `feature_file_picker` | Native dialogs to pick a file, several files, a folder or a save location (`FilePicker`, `FileSelectorFilePicker`). |
 | `feature_url_opener` | Opens a link outside the app, in the browser or the app that handles it (`UrlOpener`, `UrlLauncherUrlOpener`). |
+| `feature_open_with` | "Open with" on desktops: the files and folders opened with the app, one copy running, the types and icons declared in `pubspec.yaml` (`dart run feature_open_with:generate`) and the app registered with the system (`OpenWithReceiver`, `OpenWithRegistration`). |
 | `feature_custom_file_picker` | The same `FilePicker`, drawn by the app, with plugins for icons and previews in its rows (`CustomFilePicker`, `FilePickerPlugin`). |
 | `architecture_lints` | The architecture rules as linters, run by `dart analyze`. Turned on in each project's `analysis_options.yaml`, not a dependency. |
 

@@ -11,10 +11,25 @@ const wordsWithoutNoun = {
   ...{'placed', 'played', 'prepared', 'pressed', 'released', 'removed'},
   ...{'saved', 'shown', 'signed', 'started', 'struck', 'used', 'wanted'},
   ...{'written', 'listening', 'playing', 'learning', 'muted'},
+  ...{'none', 'some', 'any', 'empty', 'export', 'import'},
 };
 
-/// These read well as a named parameter: `start(from: 3, until: 8)`.
-const wordsFineAsNamedParameter = {'from', 'to', 'until'};
+/// Nouns that fit anything, so they say nothing of what is held. Fine for
+/// a one-line closure's parameter, where the call around it says it.
+const emptyNouns = {
+  ...{'value', 'key', 'data', 'info', 'item', 'entry', 'el', 'val'},
+  ...{'obj', 'object', 'temp', 'tmp', 'thing'},
+};
 
 /// Clear on their own, whatever the naming rules say. Add one here to allow it.
-const wordsFineAlone = {'controller', 'i', 'now', 'x', 'y'};
+const wordsFineAlone = {'controller', 'now'};
+
+/// A `bool` asks a question: its name starts with one of these
+/// (`isOn`, `hasNotes`, `wasAdded`).
+const questionWords = {
+  ...{'is', 'has', 'can', 'should', 'was', 'were', 'does', 'did', 'will'},
+  'needs',
+};
+
+/// One letter that is clear for a number: an index, a coordinate.
+const lettersFineForNumbers = {'i', 'x', 'y'};

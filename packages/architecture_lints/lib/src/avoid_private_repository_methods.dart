@@ -16,7 +16,7 @@ class AvoidPrivateRepositoryMethods extends AnalysisRule {
 
   static const _code = LintCode(
     'avoid_private_repository_methods',
-    "'{0}' is a private method inside '{1}'.",
+    "avoid_private_repository_methods: '{0}' is a private method inside '{1}'.",
     correctionMessage:
         'Write it inside the method that calls it, or move it to the '
         'datasource, model or entity it belongs to.',

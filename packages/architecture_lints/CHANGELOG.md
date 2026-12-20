@@ -1,5 +1,24 @@
 ## Unreleased
 
+- Every message starts with its rule's name.
+- `class_says_what` accepts `Interceptor` for an immutable class and
+  `Builder` for a widget.
+- Added `avoid_nested_ternary` and `plain_collection_elements` (no `if` or
+  `for` inside a collection `for`, no `case` in a collection `if`).
+- `name_what_it_is` also reports nouns that fit anything (`value`, `key`,
+  `data`, `item`, `entry`…, `emptyNouns`), fine as a setter's value or a
+  one-line closure's parameter, and what a pattern takes from a field
+  (`MapEntry(:key, :value)`).
+- `avoid_one_letter_names` allows `i`, `x` and `y` only for numbers.
+- Added `avoid_map_entry_pattern`, `blank_line_around_collection_for` and
+  `doc_comment_shape` (a doc that points at nothing is asked first whether
+  the code could say it; only one written as documentation is shown the
+  shape).
+- `blank_line_after_brace` no longer asks for a blank line after a closure
+  handed to a call (`});`).
+- Added `max_two_plain_checks` (ifs, ternaries and whiles: one check, or
+  two plain ones), `avoid_negated_if` (a null check and `!mounted` are fine),
+  `avoid_if_wrapping_if` and `assets_in_assets_package`.
 - Moved here from `vaibe_piano`.
 - Added `avoid_dart_io`: only `platform_io` imports `dart:io`.
 - Added `class_says_what`, `records_in_records_folder` and

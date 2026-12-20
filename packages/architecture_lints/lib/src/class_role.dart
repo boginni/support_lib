@@ -5,6 +5,21 @@ extension ClassRole on ClassDeclaration {
 
   bool get isDatasource => _nameEndsWith('Datasource');
 
+  bool get isFactory =>
+      _nameEndsWith('Factory') || _nameEndsWith('FactoryImpl');
+
+  bool get isStore => _nameEndsWith('Store');
+
+  /// Whether it is a UI store: one the widgets listen to.
+  bool get isChangeNotifier {
+    final parents = [
+      extendsClause?.superclass.name.lexeme,
+      ...?withClause?.mixinTypes.map((mixin) => mixin.name.lexeme),
+    ];
+
+    return parents.contains('ChangeNotifier');
+  }
+
   bool get isRepository =>
       _nameEndsWith('Repository') || _nameEndsWith('RepositoryImpl');
 

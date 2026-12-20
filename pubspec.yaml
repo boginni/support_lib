@@ -11,6 +11,7 @@ workspace:
   - packages/feature_custom_file_picker
   - packages/platform_io
   - packages/feature_url_opener
+  - packages/feature_open_with
 
 dev_dependencies:
   flutter_lints: ^6.0.0

@@ -1,0 +1,1 @@
+enum OpenedPathKindEnum { file, folder }

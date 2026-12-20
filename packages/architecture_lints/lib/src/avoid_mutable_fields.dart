@@ -18,7 +18,7 @@ class AvoidMutableFields extends MultiAnalysisRule {
 
   static const reassignable = LintCode(
     'avoid_mutable_fields',
-    "'{0}' can be reassigned inside '{1}'.",
+    "avoid_mutable_fields: '{0}' can be reassigned inside '{1}'.",
     correctionMessage:
         'Move it to a store and receive that store. Outside the UI, a store is '
         'a plain class that does not extend ChangeNotifier.',
@@ -27,7 +27,7 @@ class AvoidMutableFields extends MultiAnalysisRule {
 
   static const createdInside = LintCode(
     'avoid_mutable_fields',
-    "'{1}' creates '{0}' instead of receiving it.",
+    "avoid_mutable_fields: '{1}' creates '{0}' instead of receiving it.",
     correctionMessage:
         'Receive it through the constructor. If it holds state, move it to a '
         'store.',

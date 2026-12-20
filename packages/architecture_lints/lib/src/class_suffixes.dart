@@ -10,9 +10,16 @@ const widgetSuffixes = {
   'Menu',
   'Card',
   'Bar',
+  'Builder',
 };
 
-const abstractSuffixes = {'Datasource', 'Repository', 'Usecase', 'Format'};
+const abstractSuffixes = {
+  'Datasource',
+  'Repository',
+  'Factory',
+  'Usecase',
+  'Format',
+};
 
 const immutableSuffixes = {
   'Entity',
@@ -26,6 +33,8 @@ const immutableSuffixes = {
   'Controller',
   'Repository',
   'RepositoryImpl',
+  'Factory',
+  'FactoryImpl',
   'Datasource',
   'Route',
   'RouteConfig',
@@ -34,6 +43,7 @@ const immutableSuffixes = {
   'Format',
   'Reader',
   'Listener',
+  'Interceptor',
   'Layout',
   'Painter',
   'Colors',

@@ -5,6 +5,8 @@ extension ResultType on DartType? {
 
   bool get isFuture => _isNamed('Future', 'async');
 
+  bool get isStream => _isNamed('Stream', 'async');
+
   bool get isFutureOfResult =>
       isFuture && (this! as InterfaceType).typeArguments.first.isResult;
 

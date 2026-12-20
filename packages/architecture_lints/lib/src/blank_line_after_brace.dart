@@ -12,7 +12,8 @@ class BlankLineAfterBrace extends ArchitectureRule {
         name: 'blank_line_after_brace',
         description:
             'A blank line follows every closing brace, unless what comes next '
-            'closes too or goes on from it (else, catch, finally).',
+            'closes too or goes on from it (else, catch, finally), or the '
+            'brace ends a closure handed to a call: });',
         problem: 'There is no blank line after this brace.',
         correction: 'Add one.',
       );
@@ -60,6 +61,12 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   void _checkLineOf(Token brace, int Function(int offset) lineOf) {
+    final endsClosureInCall = brace.next!.lexeme == ')';
+
+    if (endsClosureInCall) {
+      return;
+    }
+
     final braceLine = lineOf(brace.offset);
     Token lastOfLine = brace;
 

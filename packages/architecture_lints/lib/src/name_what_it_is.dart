@@ -11,11 +11,16 @@ class NameWhatItIs extends ArchitectureRule {
   NameWhatItIs()
     : super(
         name: 'name_what_it_is',
-        description: 'A name has a noun that says what the variable holds.',
+        description:
+            'A name has a noun that says what the variable holds, and not '
+            'one that fits anything (value, key, data, item); a bool asks '
+            'a question (isOn, hasNotes). Also what a pattern takes from a '
+            'field: MapEntry(:key, :value).',
         problem: "'{0}' does not say what it holds: {0} what?",
         correction:
             "Add the noun: 'savedSettings' for 'saved', 'leftHand' for 'left'. Say "
-            'what is in it, not Data, Value or Info.',
+            'what is in it, not Data, Value or Info. A bool starts with is, '
+            "has, can, should, was, does, will or needs: 'isOn' for 'on'.",
       );
 
   @override
@@ -41,12 +46,21 @@ class _Visitor extends NamedVariableVisitor {
   @override
   void checkVariable(Token name, DartType? type) {
     final word = name.lexeme.replaceFirst(RegExp('^_+'), '');
-    final isQuestion = type?.isDartCoreBool ?? false;
 
-    final saysNothing =
-        wordsWithoutNoun.contains(word) && !wordsFineAlone.contains(word);
+    if (word.isEmpty) {
+      return;
+    }
 
-    if (context.isInLibDir && !isQuestion && saysNothing) {
+    final isBool = type?.isDartCoreBool ?? false;
+    final firstWord = RegExp('^[a-z]+').stringMatch(word) ?? '';
+    final asksQuestion = questionWords.contains(firstWord) && word != firstWord;
+
+    final isBannedWord =
+        wordsWithoutNoun.contains(word) || emptyNouns.contains(word);
+    final saysNothing = isBannedWord && !wordsFineAlone.contains(word);
+    final failsItsType = isBool ? asksQuestion == false : saysNothing;
+
+    if (context.isInLibDir && failsItsType) {
       rule.reportAtToken(name, arguments: [name.lexeme]);
     }
   }
@@ -57,12 +71,19 @@ class _Visitor extends NamedVariableVisitor {
     DartType? type, {
     required bool isNamed,
     required bool isOfOneLineClosure,
+    required bool isOfSetter,
   }) {
-    final readsWell =
-        isNamed && wordsFineAsNamedParameter.contains(name.lexeme);
+    final isBool = type?.isDartCoreBool ?? false;
+    final isEmptyNounInClosure =
+        isOfOneLineClosure && emptyNouns.contains(name.lexeme);
 
-    if (!readsWell) {
-      checkVariable(name, type);
+    if (isEmptyNounInClosure && isBool == false) {
+      return;
     }
+
+    checkVariable(name, type);
   }
+
+  @override
+  void checkFieldName(Token name, DartType? type) => checkVariable(name, type);
 }
