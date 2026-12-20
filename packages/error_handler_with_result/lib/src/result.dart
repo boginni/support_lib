@@ -7,12 +7,12 @@ class Result<T> {
 
   const Result.success([this._success]) : _failure = null;
 
-  factory Result.failureFromCatch(dynamic e, StackTrace s) {
-    if (e is Failure) {
-      return Result.failure(e);
+  factory Result.failureFromCatch(dynamic error, StackTrace stackTrace) {
+    if (error is Failure) {
+      return Result.failure(error);
     }
 
-    return Result.failure(UnknownFailure(e, s));
+    return Result.failure(UnknownFailure(error, stackTrace));
   }
 
   static Future<Result<T>> capture<T>(
@@ -22,9 +22,9 @@ class Result<T> {
       final result = func();
 
       if (result is Future) {
-        final resolved = await result;
+        final resolvedResult = await result;
 
-        return resolved;
+        return resolvedResult;
       }
 
       return result;

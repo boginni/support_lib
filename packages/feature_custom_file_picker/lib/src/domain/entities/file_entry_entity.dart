@@ -15,8 +15,11 @@ class FileEntryEntity {
 
   bool get isHidden => name.startsWith('.');
 
-  String get extension =>
-      !isFolder && name.contains('.') ? name.split('.').last.toLowerCase() : '';
+  String get extension {
+    final hasExtension = isFolder == false && name.contains('.');
+
+    return hasExtension ? name.split('.').last.toLowerCase() : '';
+  }
 
   @override
   bool operator ==(Object other) =>

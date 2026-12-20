@@ -5,12 +5,15 @@ import '../../data/this_platform.dart'
     if (dart.library.js_interop) '../../data/web/this_platform_web.dart'
     as this_platform;
 import '../entities/file_stat_entity.dart';
+import '../exceptions/local_file_exception.dart';
 
-/// Paths as the platform writes them. Every failure is a LocalFileException.
+/// The file system, each failure thrown as a [LocalFileException].
+///
+/// Paths are as the platform writes them, so [join] uses its separator.
 abstract interface class FileSystemDatasource {
   static FileSystemDatasource forThisPlatform() => this_platform.fileSystem();
 
-  /// Whether files can be written, copied and listed, not only read.
+  /// Whether [writeString], [copyFile] and [listFolder] work, not only reading.
   bool get isWritable;
 
   Future<Uint8List> readBytes(String path);
@@ -23,23 +26,25 @@ abstract interface class FileSystemDatasource {
 
   bool folderExists(String path);
 
-  /// Null when nothing is there, a link to nothing included.
+  /// Returns the [FileStatEntity] at [path], or null when nothing is there.
+  ///
+  /// QUIRK: a link to nothing counts as nothing.
   FileStatEntity? stat(String path);
 
-  /// With the folders above it.
+  /// Creates the folder at [path], with the folders above it.
   Future<void> createFolder(String path);
 
-  /// The paths of what the folder holds.
+  /// Returns the paths of what the folder at [path] holds.
   List<String> listFolder(String path);
 
-  Future<void> copyFile(String from, String to);
+  Future<void> copyFile(String sourcePath, String targetPath);
 
-  /// A file or a folder.
-  Future<void> rename(String from, String to);
+  /// Renames the file or folder at [sourcePath] to [targetPath].
+  Future<void> rename(String sourcePath, String targetPath);
 
   Future<void> deleteFile(String path);
 
-  /// With all it holds.
+  /// Deletes the folder at [path], with all it holds.
   Future<void> deleteFolder(String path);
 
   Future<void> setLastModified(String path, DateTime time);

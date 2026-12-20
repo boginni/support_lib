@@ -10,7 +10,7 @@ class LocalProcessException implements Exception {
   final List<String> arguments;
   final String message;
 
-  /// The process's exit code, or 0 when it could not be started.
+  /// The [command]'s exit code, or 0 when it could not be started.
   final int exitCode;
 
   @override

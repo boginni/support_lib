@@ -25,6 +25,7 @@ class RespectLayers extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addImportDirective(this, visitor);
   }
 }
@@ -42,15 +43,19 @@ class _Visitor extends SimpleAstVisitor<void> {
       'external': ['ui'],
       'ui': ['external'],
     };
+
     final uri = node.libraryImport?.importedLibrary?.uri;
+
     if (uri == null || context.fileName == 'app_dependencies.dart') {
       return;
     }
+
     for (final MapEntry(key: layer, value: forbidden)
         in forbiddenByLayer.entries) {
       if (!context.isInLayer(layer)) {
         continue;
       }
+
       final isForbiddenLayer =
           context.isOwnLibrary(uri) &&
           forbidden.any((other) => uri.path.contains('/src/$other/'));
@@ -58,6 +63,7 @@ class _Visitor extends SimpleAstVisitor<void> {
           layer == 'domain' &&
           uri.isScheme('package') &&
           uri.pathSegments.first == 'flutter';
+
       if (isForbiddenLayer || isFlutterInDomain) {
         rule.reportAtNode(
           node.uri,

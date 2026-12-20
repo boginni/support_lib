@@ -1,5 +1,10 @@
 ## Unreleased
 
+- `FileBrowserStore.isOpen`, the opposite of `closed`, so a check needs no `!`.
+- Internal, for `architecture_lints`: `XdgUserDirs` is `XdgUserDirsFormat`, created
+  with `const`; `FileEntryComponent`, `FilePathComponent` and `FileBrowserView`
+  are split into `FileEntryTapComponent`, `FilePathPartComponent` and
+  `FileBrowserStateComponent` (not exported). Rows and screens look the same.
 - First version: `CustomFilePicker` (files, several files, folders, save locations) and
   `FilePickerPlugin` for icons and previews in its rows.
 - `FileEntriesComponent` and `FileEntryComponent` take an optional `sizeLabel`, for

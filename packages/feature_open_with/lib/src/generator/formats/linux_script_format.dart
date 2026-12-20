@@ -28,6 +28,7 @@ class LinuxScriptFormat {
         for (final mime in type.mimeTypes) mime.type,
       if (config.folders != null) 'inode/directory',
     };
+
     final icons = [for (final type in config.typesWithIcons) type.id];
 
     return '''
@@ -39,16 +40,16 @@ class LinuxScriptFormat {
 #   open_with_linux.sh unregister
 set -euo pipefail
 
-app_id=${_quoted(config.appId)}
-app_name=${_quoted(config.appName)}
-description=${_quoted(config.description)}
-categories=${_quoted(config.linuxCategories.map((item) => '$item;').join())}
-keywords=${_quoted(config.linuxKeywords.map((item) => '$item;').join())}
-stamp=${_quoted(stamp)}
+app_id=${_shellQuoted(config.appId)}
+app_name=${_shellQuoted(config.appName)}
+description=${_shellQuoted(config.description)}
+categories=${_shellQuoted(config.linuxCategories.map((item) => '$item;').join())}
+keywords=${_shellQuoted(config.linuxKeywords.map((item) => '$item;').join())}
+stamp=${_shellQuoted(stamp)}
 # Opened by a double click, unless the user picked another program.
-default_types=(${defaultTypes.map(_quoted).join(' ')})
-offered_types=(${offeredTypes.map(_quoted).join(' ')})
-icons=(${icons.map(_quoted).join(' ')})
+default_types=(${defaultTypes.map(_shellQuoted).join(' ')})
+offered_types=(${offeredTypes.map(_shellQuoted).join(' ')})
+icons=(${icons.map(_shellQuoted).join(' ')})
 sizes=(${iconSizes.join(' ')})
 has_mime_info=${hasMimeInfo ? 1 : 0}
 
@@ -150,5 +151,6 @@ esac
 ''';
   }
 
-  static String _quoted(String text) => "'${text.replaceAll("'", r"'\''")}'";
+  static String _shellQuoted(String text) =>
+      "'${text.replaceAll("'", r"'\''")}'";
 }

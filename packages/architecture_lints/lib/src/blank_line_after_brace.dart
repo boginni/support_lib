@@ -82,6 +82,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
 
     Token? comment = next.precedingComments;
+
     while (comment != null && lineOf(comment.offset) == braceLine) {
       comment = comment.next;
     }

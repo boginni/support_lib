@@ -4,8 +4,11 @@ import '../../data/this_platform.dart'
     as this_platform;
 import '../entities/process_result_entity.dart';
 import '../entities/started_process_entity.dart';
+import '../exceptions/local_process_exception.dart';
 
-/// Throws a LocalProcessException when a process can't be started, as
+/// The processes this platform can [run] and [start].
+///
+/// Both throw a [LocalProcessException] when a process can't be started, as
 /// everywhere on the web.
 abstract interface class ProcessDatasource {
   static ProcessDatasource forThisPlatform() => this_platform.processes();

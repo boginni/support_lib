@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-/// A process still running. Its output can be listened to once.
+/// A process still running, its [stdout] and [stderr] listened to once.
 class StartedProcessEntity {
   const StartedProcessEntity({
     required this.stdout,

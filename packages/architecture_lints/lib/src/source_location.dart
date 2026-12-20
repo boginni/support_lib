@@ -18,6 +18,7 @@ extension SourceLocation on RuleContext {
   /// before the comment.
   bool hasBlankLineBetween(Statement previous, Statement next) {
     final lineInfo = currentUnit!.unit.lineInfo;
+
     int lineOf(int offset) => lineInfo.getLocation(offset).lineNumber;
 
     final lastLine = lineOf(previous.end);

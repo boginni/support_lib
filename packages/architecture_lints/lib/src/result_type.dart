@@ -12,6 +12,7 @@ extension ResultType on DartType? {
 
   bool _isNamed(String name, String library) {
     final type = this;
+
     return type is InterfaceType &&
         type.element.name == name &&
         type.element.library.uri.pathSegments.first == library;

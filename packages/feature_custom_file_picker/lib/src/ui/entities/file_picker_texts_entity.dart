@@ -22,7 +22,7 @@ class FilePickerTextsEntity {
     required this.retry,
   });
 
-  // The name of each usual folder. Devices go by their own.
+  /// The usual folders' names by [FilePlaceKindEnum]; devices go by their own.
   final Map<FilePlaceKindEnum, String> places;
   final String open;
   final String save;

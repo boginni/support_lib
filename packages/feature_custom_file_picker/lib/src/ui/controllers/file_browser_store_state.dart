@@ -34,7 +34,7 @@ final class FileBrowserStoreFailureState extends FileBrowserStoreState {
   final Object error;
 }
 
-// Entries are all that the folder holds, whatever the filters leave out.
+/// A state with all the folder's [entries], whatever the filters leave out.
 sealed class FileBrowserStoreListedState extends FileBrowserStoreState {
   const FileBrowserStoreListedState({required this.entries});
 

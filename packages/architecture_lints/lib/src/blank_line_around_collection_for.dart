@@ -51,6 +51,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
 
     final lineInfo = context.currentUnit!.unit.lineInfo;
+
     int lineOf(int offset) => lineInfo.getLocation(offset).lineNumber;
     bool isLongFor(CollectionElement element) =>
         element is ForElement && lineOf(element.offset) < lineOf(element.end);

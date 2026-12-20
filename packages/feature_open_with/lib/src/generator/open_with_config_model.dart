@@ -23,7 +23,7 @@ class OpenWithConfigModel {
       );
     }
 
-    final appName = _string(section, 'app_name');
+    final appName = _requiredString(section, 'app_name');
     final linux = section['linux'];
     final windows = section['windows'];
     final macos = section['macos'];
@@ -38,59 +38,61 @@ class OpenWithConfigModel {
     }
 
     return OpenWithConfigEntity(
-      appId: _string(section, 'app_id'),
+      appId: _requiredString(section, 'app_id'),
       appName: appName,
-      executable: _string(section, 'executable'),
-      description: _optional(section, 'description') ?? '',
+      executable: _requiredString(section, 'executable'),
+      description: _optionalString(section, 'description') ?? '',
       assets:
           (assets is YamlMap
-              ? _optional(assets, 'folder')
-              : _optional(section, 'assets')) ??
+              ? _optionalString(assets, 'folder')
+              : _optionalString(section, 'assets')) ??
           'assets/open_with',
-      assetsPackage: assets is YamlMap ? _optional(assets, 'package') : null,
-      appIcon: _optional(section, 'app_icon'),
-      linuxCategories: linux is YamlMap ? _strings(linux, 'categories') : [],
-      linuxKeywords: linux is YamlMap ? _strings(linux, 'keywords') : [],
+      assetsPackage: assets is YamlMap
+          ? _optionalString(assets, 'package')
+          : null,
+      appIcon: _optionalString(section, 'app_icon'),
+      linuxCategories: linux is YamlMap ? _stringList(linux, 'categories') : [],
+      linuxKeywords: linux is YamlMap ? _stringList(linux, 'keywords') : [],
       windowsProgId:
-          (windows is YamlMap ? _optional(windows, 'prog_id') : null) ??
+          (windows is YamlMap ? _optionalString(windows, 'prog_id') : null) ??
           _pascalCase(appName),
       folders: folders is YamlMap
-          ? OpenWithFoldersEntity(label: _string(folders, 'label'))
+          ? OpenWithFoldersEntity(label: _requiredString(folders, 'label'))
           : null,
       macosInfoPlist:
-          (macos is YamlMap ? _optional(macos, 'info_plist') : null) ??
+          (macos is YamlMap ? _optionalString(macos, 'info_plist') : null) ??
           'macos/Runner/Info.plist',
       macosIcons:
-          (macos is YamlMap ? _optional(macos, 'icons') : null) ??
+          (macos is YamlMap ? _optionalString(macos, 'icons') : null) ??
           'macos/Runner/FileIcons',
       macosProject:
-          (macos is YamlMap ? _optional(macos, 'project') : null) ??
+          (macos is YamlMap ? _optionalString(macos, 'project') : null) ??
           'macos/Runner.xcodeproj/project.pbxproj',
       types: [
         for (final type in types)
           if (type is YamlMap)
             OpenWithTypeEntity(
-              id: _string(type, 'id'),
-              name: _string(type, 'name'),
+              id: _requiredString(type, 'id'),
+              name: _requiredString(type, 'name'),
               extensions: [
-                for (final extension in _strings(type, 'extensions'))
+                for (final extension in _stringList(type, 'extensions'))
                   extension.replaceFirst('.', '').toLowerCase(),
               ],
-              icon: _optional(type, 'icon'),
+              icon: _optionalString(type, 'icon'),
               isDefault: type['default'] == true,
               progId:
-                  _optional(type, 'prog_id') ??
-                  _pascalCase(_string(type, 'id')),
+                  _optionalString(type, 'prog_id') ??
+                  _pascalCase(_requiredString(type, 'id')),
               mimeTypes: [
                 for (final mime
                     in (type['mime_types'] as YamlList?) ?? YamlList())
                   if (mime is YamlMap)
                     MimeTypeEntity(
-                      type: _string(mime, 'type'),
-                      comment: _optional(mime, 'comment'),
-                      subClassOf: _optional(mime, 'sub_class_of'),
-                      globs: _strings(mime, 'globs'),
-                      rootXml: _strings(mime, 'root_xml'),
+                      type: _requiredString(mime, 'type'),
+                      comment: _optionalString(mime, 'comment'),
+                      subClassOf: _optionalString(mime, 'sub_class_of'),
+                      globs: _stringList(mime, 'globs'),
+                      rootXml: _stringList(mime, 'root_xml'),
                     )
                   else
                     MimeTypeEntity(type: '$mime'),
@@ -100,26 +102,30 @@ class OpenWithConfigModel {
     );
   }
 
-  static String _string(YamlMap map, String key) {
-    final value = map[key];
+  static String _requiredString(YamlMap map, String field) {
+    final fieldValue = map[field];
 
-    if (value == null || '$value'.isEmpty) {
-      throw OpenWithConfigException('feature_open_with: $key is missing');
+    final isMissing = fieldValue == null || '$fieldValue'.isEmpty;
+
+    if (isMissing) {
+      throw OpenWithConfigException('feature_open_with: $field is missing');
     }
 
-    return '$value';
+    return '$fieldValue';
   }
 
-  static String? _optional(YamlMap map, String key) {
-    final value = map[key];
+  static String? _optionalString(YamlMap map, String field) {
+    final fieldValue = map[field];
 
-    return value == null ? null : '$value';
+    return fieldValue == null ? null : '$fieldValue';
   }
 
-  static List<String> _strings(YamlMap map, String key) {
-    final value = map[key];
+  static List<String> _stringList(YamlMap map, String field) {
+    final fieldValue = map[field];
 
-    return value is YamlList ? [for (final item in value) '$item'] : [];
+    return fieldValue is YamlList
+        ? [for (final listedValue in fieldValue) '$listedValue']
+        : [];
   }
 
   static String _pascalCase(String text) => text

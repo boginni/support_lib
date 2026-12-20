@@ -21,6 +21,7 @@ class HandleEveryResult extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addExpressionStatement(this, visitor);
   }
 }
@@ -36,6 +37,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!context.isInLibDir) {
       return;
     }
+
     final expression = node.expression;
     final thrownAway = switch (expression) {
       MethodInvocation(methodName: SimpleIdentifier(name: 'unawaited')) =>
@@ -43,7 +45,9 @@ class _Visitor extends SimpleAstVisitor<void> {
       AssignmentExpression() => null,
       _ => expression,
     };
+
     final type = thrownAway?.staticType;
+
     if (type.isResult || type.isFutureOfResult) {
       rule.reportAtNode(expression);
     }

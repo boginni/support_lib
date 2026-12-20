@@ -23,6 +23,7 @@ class OneClassPerUiFile extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addCompilationUnit(this, visitor);
   }
 }
@@ -38,11 +39,14 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!context.isInFolder('components') && !context.isInFolder('pages')) {
       return;
     }
+
     final classes = node.declarations.whereType<ClassDeclaration>().where(
       (c) => c.extendsClause?.superclass.name.lexeme != 'State',
     );
+
     for (final extra in classes.skip(1)) {
       final name = extra.namePart.typeName;
+
       rule.reportAtToken(name, arguments: [name.lexeme]);
     }
   }

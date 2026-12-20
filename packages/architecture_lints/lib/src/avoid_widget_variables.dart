@@ -23,6 +23,7 @@ class AvoidWidgetVariables extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -36,12 +37,15 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final isState = node.extendsClause?.superclass.name.lexeme == 'State';
+
     if (!context.isInLibDir || !isState) {
       return;
     }
+
     final changing = node.fieldDeclarations.where(
       (f) => !f.isStatic && !f.fields.isFinal,
     );
+
     for (final field in changing.expand((f) => f.fields.variables)) {
       rule.reportAtToken(
         field.name,

@@ -22,6 +22,7 @@ class AvoidImplementationTypes extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addFieldDeclaration(this, visitor);
     registry.addRegularFormalParameter(this, visitor);
   }

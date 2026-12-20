@@ -69,7 +69,7 @@ class InfoPlistFormat {
       buffer
         ..writeln('\t\t<dict>')
         ..writeln('\t\t\t<key>CFBundleTypeName</key>')
-        ..writeln('\t\t\t<string>${_escaped(type.name)}</string>')
+        ..writeln('\t\t\t<string>${_escapedXml(type.name)}</string>')
         ..writeln('\t\t\t<key>CFBundleTypeRole</key>')
         ..writeln('\t\t\t<string>Viewer</string>')
         ..writeln('\t\t\t<key>LSHandlerRank</key>')
@@ -102,7 +102,7 @@ class InfoPlistFormat {
       buffer
         ..writeln('\t\t<dict>')
         ..writeln('\t\t\t<key>CFBundleTypeName</key>')
-        ..writeln('\t\t\t<string>${_escaped(folders.label)}</string>')
+        ..writeln('\t\t\t<string>${_escapedXml(folders.label)}</string>')
         ..writeln('\t\t\t<key>CFBundleTypeRole</key>')
         ..writeln('\t\t\t<string>Viewer</string>')
         ..writeln('\t\t\t<key>LSHandlerRank</key>')
@@ -119,7 +119,7 @@ class InfoPlistFormat {
     return buffer.toString();
   }
 
-  static String _escaped(String text) => text
+  static String _escapedXml(String text) => text
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;');

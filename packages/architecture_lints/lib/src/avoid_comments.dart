@@ -35,6 +35,7 @@ class AvoidComments extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addCompilationUnit(this, visitor);
   }
 }
@@ -57,6 +58,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
     int lineOf(int offset) => node.lineInfo.getLocation(offset).lineNumber;
     final documentation = _Documentation();
+
     node.accept(documentation);
     Token? token = node.beginToken;
 
@@ -65,6 +67,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       final codeLine = previous == null || previous.isEof
           ? 0
           : lineOf(previous.end);
+
       _checkCommentsBefore(
         token,
         lineOf: lineOf,

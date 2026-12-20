@@ -27,11 +27,13 @@ class FileEntriesComponent extends StatelessWidget {
   final ValueChanged<FileEntryEntity> onToggle;
   final ValueChanged<FileEntryEntity> onActivate;
 
-  // What a row says the entry weighs, folders included. Without it, or where it
-  // gives null, files show their own size and folders none.
-  final String? Function(FileEntryEntity entry)? sizeLabel;
+  /// The size each row shows, folders included, as [FileEntryComponent.sizeLabel].
+  ///
+  /// Without it, or where it gives null, files show their own size and
+  /// folders none, as [FileEntryComponent] does.
+  final String? Function(FileEntryEntity fileEntry)? sizeLabel;
 
-  static Key keyOf(FileEntryEntity entry) => GlobalObjectKey(entry);
+  static Key keyOf(FileEntryEntity fileEntry) => GlobalObjectKey(fileEntry);
 
   @override
   Widget build(BuildContext context) {
@@ -42,22 +44,23 @@ class FileEntriesComponent extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         itemCount: entries.length,
         itemBuilder: (context, i) {
-          final entry = entries[i];
+          final fileEntry = entries[i];
+
           return FileEntryComponent(
-            key: keyOf(entry),
-            entry: entry,
-            selected: isSelected(entry),
+            key: keyOf(fileEntry),
+            entry: fileEntry,
+            selected: isSelected(fileEntry),
             icon: plugins
-                .map((p) => p.icon(context, entry))
+                .map((plugin) => plugin.icon(context, fileEntry))
                 .nonNulls
                 .firstOrNull,
             previews: [
-              for (final plugin in plugins) ?plugin.preview(context, entry),
+              for (final plugin in plugins) ?plugin.preview(context, fileEntry),
             ],
-            onSelect: () => onSelect(entry),
-            onActivate: () => onActivate(entry),
-            sizeLabel: sizeLabel?.call(entry),
-            onToggle: several ? () => onToggle(entry) : null,
+            onSelect: () => onSelect(fileEntry),
+            onActivate: () => onActivate(fileEntry),
+            sizeLabel: sizeLabel?.call(fileEntry),
+            onToggle: several ? () => onToggle(fileEntry) : null,
           );
         },
       ),

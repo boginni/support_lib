@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:feature_custom_file_picker/feature_custom_file_picker.dart';
-import 'package:feature_custom_file_picker/src/data/xdg_user_dirs.dart';
+import 'package:feature_custom_file_picker/src/data/xdg_user_dirs_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_io/platform_io.dart';
 
@@ -51,7 +51,7 @@ void main() {
 
   test('given a user-dirs file in Portuguese then its folders are found', () {
     expect(
-      XdgUserDirs.parse(
+      const XdgUserDirsFormat().parse(
         '# comment\n'
         r'XDG_MUSIC_DIR="$HOME/Música"'
         '\n'

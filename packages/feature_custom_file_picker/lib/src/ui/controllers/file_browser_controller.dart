@@ -27,23 +27,32 @@ class FileBrowserController {
 
   Future<void> init() async {
     final request = store.request;
+
     store.fileName.text = request.suggestedName ?? '';
     store.update(
       state: const FileBrowserStoreState.loading(),
       type: request.types.firstOrNull,
     );
     final places = await source.places();
+
     if (store.closed) {
       return;
     }
+
     store.update(places: places);
-    final wanted = request.initialFolder;
+    final initialFolder = request.initialFolder;
     final home =
         places.where((s) => s.kind == FilePlaceKindEnum.home).firstOrNull ??
         places.firstOrNull;
-    final there = wanted != null && await source.folderExists(wanted);
-    if (!store.closed) {
-      await open(there ? wanted : home?.path ?? p.rootPrefix(p.current));
+    final isInitialFolderThere =
+        initialFolder != null && await source.folderExists(initialFolder);
+
+    if (store.isOpen) {
+      await open(
+        isInitialFolderThere
+            ? initialFolder
+            : home?.path ?? p.rootPrefix(p.current),
+      );
     }
   }
 
@@ -58,96 +67,117 @@ class FileBrowserController {
       replacing: () => null,
     );
     final List<FileEntryEntity> entries;
+
     try {
       entries = await source.list(folder);
     } catch (e) {
-      if (!store.closed && store.folder == folder) {
+      if (store.isOpen && store.folder == folder) {
         store.update(state: FileBrowserStoreState.failure(e));
       }
+
       return;
     }
+
     if (store.closed || store.folder != folder) {
       return;
     }
-    _show(entries);
+
+    _showEntries(entries);
+
     if (store.scroll.hasClients) {
       store.scroll.jumpTo(0);
     }
-    await Future.wait([for (final p in plugins) p.folderShown(entries)]);
-    if (!store.closed && store.folder == folder) {
+
+    await Future.wait([
+      for (final plugin in plugins) plugin.folderShown(entries),
+    ]);
+
+    if (store.isOpen && store.folder == folder) {
       store.update();
     }
   }
 
   Future<void> up() async {
     final parent = p.dirname(store.folder);
+
     if (parent != store.folder) {
       await open(parent);
     }
   }
 
-  void filter() => _refilter();
+  void filter() => _refilterEntries();
 
   void setType(FileTypeGroupEntity type) {
     store.update(type: type);
-    _refilter();
+    _refilterEntries();
   }
 
   void toggleHidden() {
     store.update(hidden: !store.hidden);
-    _refilter();
+    _refilterEntries();
   }
 
-  void select(FileEntryEntity entry, {bool add = false}) {
-    if (_mode == FilePickerModeEnum.save && !entry.isFolder) {
-      store.fileName.text = entry.name;
+  void select(FileEntryEntity fileEntry, {bool add = false}) {
+    if (_mode == FilePickerModeEnum.save && fileEntry.isFolder == false) {
+      store.fileName.text = fileEntry.name;
     }
-    final adding = add && _mode == FilePickerModeEnum.files && !entry.isFolder;
-    store.update(
-      replacing: () => null,
-      selected: !adding
-          ? [entry]
-          : store.isSelected(entry)
-          ? [
-              for (final s in store.selected)
-                if (s.path != entry.path) s,
-            ]
-          : [
-              for (final s in store.selected)
-                if (!s.isFolder) s,
-              entry,
-            ],
-    );
+
+    final isAddingToSelection =
+        add && _mode == FilePickerModeEnum.files && fileEntry.isFolder == false;
+
+    if (isAddingToSelection) {
+      _toggleInSelection(fileEntry);
+
+      return;
+    }
+
+    store.update(replacing: () => null, selected: [fileEntry]);
   }
 
-  void move(int by) {
+  void move(int step) {
     final state = store.state;
+
     if (state is! FileBrowserStoreSuccessState) {
       return;
     }
-    final shown = state.shown;
-    final last = store.selected.lastOrNull;
-    final at = last == null
+
+    final shownEntries = state.shown;
+    final lastSelected = store.selected.lastOrNull;
+    final lastIndex = lastSelected == null
         ? -1
-        : shown.indexWhere((entry) => entry.path == last.path);
-    final next = at < 0
-        ? (by > 0 ? 0 : shown.length - 1)
-        : (at + by).clamp(0, shown.length - 1);
-    select(shown[next]);
+        : shownEntries.indexWhere((entry) => entry.path == lastSelected.path);
+    final int nextIndex;
+
+    if (lastIndex >= 0) {
+      nextIndex = (lastIndex + step).clamp(0, shownEntries.length - 1);
+    } else if (step > 0) {
+      nextIndex = 0;
+    } else {
+      nextIndex = shownEntries.length - 1;
+    }
+
+    select(shownEntries[nextIndex]);
   }
 
-  // A double click or Enter: the paths picked, or null to stay open.
-  Future<List<String>?> activate(FileEntryEntity entry) async {
-    if (entry.isFolder) {
-      await open(entry.path);
+  /// Opens [fileEntry] if it's a folder, else returns what [confirm] picks.
+  ///
+  /// It answers a double click or Enter; null keeps the picker open, as
+  /// [confirm]'s does.
+  Future<List<String>?> activate(FileEntryEntity fileEntry) async {
+    if (fileEntry.isFolder) {
+      await open(fileEntry.path);
+
       return null;
     }
-    select(entry);
+
+    select(fileEntry);
+
     return confirm();
   }
 
   Future<List<String>?> confirm() async {
     final selected = store.selected;
+
     switch (_mode) {
       case FilePickerModeEnum.folder:
         return [selected.firstOrNull?.path ?? store.folder];
@@ -155,13 +185,16 @@ class FileBrowserController {
         if (selected.isEmpty) {
           return null;
         }
+
         if (selected.first.isFolder) {
           await open(selected.first.path);
+
           return null;
         }
-        return [for (final s in selected) s.path];
+
+        return [for (final selectedEntry in selected) selectedEntry.path];
       case FilePickerModeEnum.save:
-        return _save();
+        return _saveFile();
     }
   }
 
@@ -181,19 +214,24 @@ class FileBrowserController {
 
   Future<void> createFolder() async {
     final name = store.folderName.text.trim();
+
     if (name.isEmpty) {
       return;
     }
+
     final String created;
+
     try {
       created = await source.createFolder(store.folder, name);
     } catch (e) {
-      if (!store.closed) {
+      if (store.isOpen) {
         store.update(folderFailure: () => e);
       }
+
       return;
     }
-    if (!store.closed) {
+
+    if (store.isOpen) {
       await open(created);
     }
   }
@@ -204,51 +242,84 @@ class FileBrowserController {
     }
   }
 
-  Future<List<String>?> _save() async {
+  Future<List<String>?> _saveFile() async {
     final name = store.fileName.text.trim();
+
     if (name.isEmpty) {
       return null;
     }
+
     final path = p.normalize(p.join(store.folder, name));
+
     if (await source.folderExists(path)) {
-      if (!store.closed) {
+      if (store.isOpen) {
         store.fileName.clear();
         await open(path);
       }
+
       return null;
     }
-    if (store.replacing != path && await source.exists(path)) {
-      if (!store.closed) {
+
+    final isUnconfirmedOverwrite =
+        store.replacing != path && await source.exists(path);
+
+    if (isUnconfirmedOverwrite) {
+      if (store.isOpen) {
         store.update(replacing: () => path);
       }
+
       return null;
     }
+
     return [path];
   }
 
-  void _refilter() {
+  void _toggleInSelection(FileEntryEntity fileEntry) {
+    final List<FileEntryEntity> selection;
+
+    if (store.isSelected(fileEntry)) {
+      selection = store.selected
+          .where((selectedEntry) => selectedEntry.path != fileEntry.path)
+          .toList();
+    } else {
+      selection = [
+        ...store.selected.where(
+          (selectedEntry) => selectedEntry.isFolder == false,
+        ),
+        fileEntry,
+      ];
+    }
+
+    store.update(replacing: () => null, selected: selection);
+  }
+
+  void _refilterEntries() {
     if (store.state case FileBrowserStoreListedState(:final entries)) {
-      _show(entries);
+      _showEntries(entries);
     }
   }
 
-  void _show(List<FileEntryEntity> entries) {
-    final shown = FileEntryFilter.apply(
+  void _showEntries(List<FileEntryEntity> entries) {
+    final shownEntries = FileEntryFilter.apply(
       entries,
       type: store.type,
       search: store.search.text,
       hidden: store.hidden,
       foldersOnly: _mode == FilePickerModeEnum.folder,
     );
-    final paths = {for (final entry in shown) entry.path};
+    final paths = {for (final shownEntry in shownEntries) shownEntry.path};
+    final stillShownSelection = store.selected
+        .where((selectedEntry) => paths.contains(selectedEntry.path))
+        .toList();
+
     store.update(
-      selected: [
-        for (final s in store.selected)
-          if (paths.contains(s.path)) s,
-      ],
-      state: shown.isEmpty
+      selected: stillShownSelection,
+      state: shownEntries.isEmpty
           ? FileBrowserStoreState.empty(entries: entries)
-          : FileBrowserStoreState.success(entries: entries, shown: shown),
+          : FileBrowserStoreState.success(
+              entries: entries,
+              shown: shownEntries,
+            ),
     );
   }
 }

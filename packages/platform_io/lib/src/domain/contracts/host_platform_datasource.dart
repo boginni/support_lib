@@ -10,14 +10,14 @@ abstract interface class HostPlatformDatasource {
 
   HostPlatformEnum get platform;
 
-  /// Empty where there is none, as on the web.
+  /// The [platform]'s environment variables, empty where it has none.
   Map<String, String> get environment;
 
   String get pathSeparator;
 
-  /// HOME, else USERPROFILE; null where there is no home folder.
+  /// The home folder from [environment]'s HOME, else USERPROFILE, or null.
   String? get homeFolder;
 
-  /// Null where there is none.
+  /// The [platform]'s temporary folder, or null where there is none.
   String? get temporaryFolder;
 }

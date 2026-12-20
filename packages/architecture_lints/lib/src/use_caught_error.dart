@@ -20,6 +20,7 @@ class UseCaughtError extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addCatchClause(this, visitor);
   }
 }
@@ -33,7 +34,9 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitCatchClause(CatchClause node) {
     final search = _ErrorUse(node.exceptionParameter?.name.lexeme);
+
     node.body.accept(search);
+
     if (context.isInLibDir && !search.isUsed) {
       rule.reportAtToken(node.catchKeyword ?? node.onKeyword!);
     }

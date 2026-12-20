@@ -22,6 +22,7 @@ class AvoidWidgetMethods extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addMethodDeclaration(this, visitor);
     registry.addFunctionDeclaration(this, visitor);
   }
@@ -37,6 +38,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
     final isOverride = node.metadata.any((a) => a.name.name == 'override');
+
     if (!isOverride) {
       _check(node.name, node.returnType?.type);
     }
@@ -65,6 +67,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
     // A GlobalKey names a widget's type and holds none; a List or Future does.
     final isContainer = type.element.library.uri.isScheme('dart');
+
     return isWidget || (isContainer && type.typeArguments.any(_holdsWidgets));
   }
 }

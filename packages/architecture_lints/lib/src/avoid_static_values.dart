@@ -45,6 +45,7 @@ class _StaticValuesVisitor extends SimpleAstVisitor<void> {
   void visitClassDeclaration(ClassDeclaration node) {
     final mustHaveNoStaticValues =
         node.isController || node.isDatasource || node.isRepository;
+
     if (context.isInLibDir && mustHaveNoStaticValues) {
       _reportStaticFields(node);
     }
@@ -53,6 +54,7 @@ class _StaticValuesVisitor extends SimpleAstVisitor<void> {
   void _reportStaticFields(ClassDeclaration node) {
     final className = node.namePart.typeName.lexeme;
     final staticFields = node.fieldDeclarations.where((f) => f.isStatic);
+
     for (final declaration in staticFields) {
       for (final field in declaration.fields.variables) {
         rule.reportAtToken(

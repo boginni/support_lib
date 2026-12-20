@@ -14,15 +14,15 @@ class IoFileSystemDatasource implements FileSystemDatasource {
 
   @override
   Future<Uint8List> readBytes(String path) =>
-      _guarded(path, () => File(path).readAsBytes());
+      _guardFileSystem(path, () => File(path).readAsBytes());
 
   @override
   Future<String> readString(String path) =>
-      _guarded(path, () => File(path).readAsString());
+      _guardFileSystem(path, () => File(path).readAsString());
 
   @override
   Future<void> writeString(String path, String text) =>
-      _guarded(path, () => File(path).writeAsString(text));
+      _guardFileSystem(path, () => File(path).writeAsString(text));
 
   @override
   bool fileExists(String path) => File(path).existsSync();
@@ -32,9 +32,9 @@ class IoFileSystemDatasource implements FileSystemDatasource {
 
   @override
   FileStatEntity? stat(String path) {
-    final found = FileStat.statSync(path);
+    final fileStat = FileStat.statSync(path);
 
-    final kind = switch (found.type) {
+    final kind = switch (fileStat.type) {
       FileSystemEntityType.file => FileKindEnum.file,
       FileSystemEntityType.directory => FileKindEnum.folder,
       FileSystemEntityType.link => FileKindEnum.link,
@@ -46,47 +46,47 @@ class IoFileSystemDatasource implements FileSystemDatasource {
         ? null
         : FileStatEntity(
             kind: kind,
-            size: found.size,
-            modified: found.modified,
+            size: fileStat.size,
+            modified: fileStat.modified,
           );
   }
 
   @override
   Future<void> createFolder(String path) =>
-      _guarded(path, () => Directory(path).create(recursive: true));
+      _guardFileSystem(path, () => Directory(path).create(recursive: true));
 
   @override
   List<String> listFolder(String path) {
     try {
-      return [for (final found in Directory(path).listSync()) found.path];
+      return [for (final entity in Directory(path).listSync()) entity.path];
     } on FileSystemException catch (e) {
       throw LocalFileException(e.message, path: e.path ?? path);
     }
   }
 
   @override
-  Future<void> copyFile(String from, String to) =>
-      _guarded(from, () => File(from).copy(to));
+  Future<void> copyFile(String sourcePath, String targetPath) =>
+      _guardFileSystem(sourcePath, () => File(sourcePath).copy(targetPath));
 
   @override
-  Future<void> rename(String from, String to) => _guarded(
-    from,
-    () => FileSystemEntity.isDirectorySync(from)
-        ? Directory(from).rename(to)
-        : File(from).rename(to),
+  Future<void> rename(String sourcePath, String targetPath) => _guardFileSystem(
+    sourcePath,
+    () => FileSystemEntity.isDirectorySync(sourcePath)
+        ? Directory(sourcePath).rename(targetPath)
+        : File(sourcePath).rename(targetPath),
   );
 
   @override
   Future<void> deleteFile(String path) =>
-      _guarded(path, () => File(path).delete());
+      _guardFileSystem(path, () => File(path).delete());
 
   @override
   Future<void> deleteFolder(String path) =>
-      _guarded(path, () => Directory(path).delete(recursive: true));
+      _guardFileSystem(path, () => Directory(path).delete(recursive: true));
 
   @override
   Future<void> setLastModified(String path, DateTime time) =>
-      _guarded(path, () => File(path).setLastModified(time));
+      _guardFileSystem(path, () => File(path).setLastModified(time));
 
   @override
   String parentOf(String path) => File(path).parent.path;
@@ -98,7 +98,10 @@ class IoFileSystemDatasource implements FileSystemDatasource {
   String join(String folder, String name) =>
       '$folder${Platform.pathSeparator}$name';
 
-  static Future<T> _guarded<T>(String path, Future<T> Function() work) async {
+  static Future<T> _guardFileSystem<T>(
+    String path,
+    Future<T> Function() work,
+  ) async {
     try {
       return await work();
     } on FileSystemException catch (e) {

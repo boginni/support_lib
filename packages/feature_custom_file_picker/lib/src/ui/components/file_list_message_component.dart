@@ -18,6 +18,8 @@ class FileListMessageComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
+    final detailText = detail;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -27,9 +29,9 @@ class FileListMessageComponent extends StatelessWidget {
           children: [
             Icon(icon, size: 40, color: color),
             Text(text, style: theme.textTheme.bodyLarge),
-            if (detail case final detail?)
+            if (detailText != null)
               Text(
-                detail,
+                detailText,
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,

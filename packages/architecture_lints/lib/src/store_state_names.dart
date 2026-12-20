@@ -24,6 +24,7 @@ class StoreStateNames extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -37,11 +38,13 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final parent = node.extendsClause?.superclass.name.lexeme;
+
     if (!context.isInLibDir ||
         parent == null ||
         !parent.endsWith('StoreState')) {
       return;
     }
+
     final store = parent.substring(0, parent.length - 'State'.length);
     final allowedNames = {
       for (final state in const [
@@ -53,7 +56,9 @@ class _Visitor extends SimpleAstVisitor<void> {
       ])
         '$store${state}State',
     };
+
     final name = node.namePart.typeName;
+
     if (!allowedNames.contains(name.lexeme)) {
       rule.reportAtToken(name, arguments: [name.lexeme, parent]);
     }

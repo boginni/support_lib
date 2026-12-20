@@ -20,6 +20,7 @@ class AvoidArrowBuilders extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addFunctionExpression(this, visitor);
     registry.addMethodDeclaration(this, visitor);
   }

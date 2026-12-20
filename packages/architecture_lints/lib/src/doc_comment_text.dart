@@ -22,6 +22,7 @@ enum DocCommentKind {
       TopLevelVariableDeclaration(:final variables) => variables.type,
       _ => null,
     };
+
     final isBool = type?.toSource() == 'bool';
 
     if (isBool) {

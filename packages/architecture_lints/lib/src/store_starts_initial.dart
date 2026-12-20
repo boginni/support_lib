@@ -23,6 +23,7 @@ class StoreStartsInitial extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -36,13 +37,17 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final isStore = node.namePart.typeName.lexeme.endsWith('Store');
+
     if (!context.isInLibDir || !isStore) {
       return;
     }
+
     final instanceFields = node.fieldDeclarations.where((f) => !f.isStatic);
+
     for (final declaration in instanceFields) {
       for (final field in declaration.fields.variables) {
         final stateName = field.declaredFragment?.element.type.element?.name;
+
         if (stateName != null &&
             stateName.endsWith('StoreState') &&
             !_isInitialState(field.initializer)) {

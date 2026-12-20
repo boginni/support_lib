@@ -23,6 +23,7 @@ class ConstControllers extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -38,6 +39,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!context.isInLibDir || !node.isController) {
       return;
     }
+
     final name = node.namePart.typeName;
     final constructors = node.body.members
         .whereType<ConstructorDeclaration>()
@@ -45,6 +47,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     final isConst =
         constructors.isNotEmpty &&
         constructors.every((c) => c.constKeyword != null);
+
     if (!isConst) {
       rule.reportAtToken(name, arguments: [name.lexeme]);
     }

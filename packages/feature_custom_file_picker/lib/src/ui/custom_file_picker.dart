@@ -12,7 +12,9 @@ import 'entities/file_picker_texts_entity.dart';
 import 'plugins/file_picker_plugin.dart';
 import 'views/file_browser_view.dart';
 
-// Keep one for the whole app: it remembers the folder last picked from.
+/// A [FilePicker] drawn in a [Dialog], remembering the folder last picked from.
+///
+/// QUIRK: keep one for the whole app, or it forgets that folder.
 class CustomFilePicker implements FilePicker {
   CustomFilePicker({
     required this.navigatorKey,
@@ -56,7 +58,7 @@ class CustomFilePicker implements FilePicker {
   Future<String?> pickDirectory({
     String? initialDirectory,
     String? confirmLabel,
-  }) async => (await _show(
+  }) async => (await _showPicker(
     FilePickerRequestEntity(
       mode: FilePickerModeEnum.folder,
       initialFolder: initialDirectory ?? _lastFolder,
@@ -70,7 +72,7 @@ class CustomFilePicker implements FilePicker {
     String? initialDirectory,
     String? suggestedName,
     String? confirmLabel,
-  }) async => (await _show(
+  }) async => (await _showPicker(
     FilePickerRequestEntity(
       mode: FilePickerModeEnum.save,
       types: types,
@@ -86,7 +88,7 @@ class CustomFilePicker implements FilePicker {
     String? initialDirectory,
     String? confirmLabel,
   ) async => [
-    for (final path in await _show(
+    for (final path in await _showPicker(
       FilePickerRequestEntity(
         mode: mode,
         types: types,
@@ -97,36 +99,44 @@ class CustomFilePicker implements FilePicker {
       PickedFileEntity(path: path, name: p.basename(path)),
   ];
 
-  Future<List<String>> _show(FilePickerRequestEntity request) async {
+  Future<List<String>> _showPicker(FilePickerRequestEntity request) async {
     final context = navigatorKey.currentContext;
+
     if (context == null) {
       throw StateError('The navigator of CustomFilePicker is not on screen');
     }
+
     final controller = FileBrowserController(
       store: FileBrowserStore(request),
       source: source,
       plugins: plugins,
     );
-    final picked = await showDialog<List<String>>(
+    final pickedPaths = await showDialog<List<String>>(
       context: context,
-      builder: (context) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960, maxHeight: 640),
-          child: FileBrowserView(
-            controller: controller,
-            texts: texts(context),
-            onPicked: Navigator.of(context).pop,
-            onCancel: Navigator.of(context).pop,
+      builder: (context) {
+        return Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960, maxHeight: 640),
+            child: FileBrowserView(
+              controller: controller,
+              texts: texts(context),
+              onPicked: Navigator.of(context).pop,
+              onCancel: Navigator.of(context).pop,
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
+
     controller.close();
-    if (picked == null || picked.isEmpty) {
+
+    if (pickedPaths == null || pickedPaths.isEmpty) {
       return const [];
     }
-    _lastFolder = p.dirname(picked.first);
-    return picked;
+
+    _lastFolder = p.dirname(pickedPaths.first);
+
+    return pickedPaths;
   }
 }

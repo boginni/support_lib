@@ -47,10 +47,13 @@ class ScriptOpenWithRegistration implements OpenWithRegistration {
             as Map<String, Object?>;
     final stamp = _stampPath(manifest['app_id']! as String);
 
-    if (stamp != null &&
+    final isAlreadyRegistered =
+        stamp != null &&
         files.fileExists(stamp) &&
         (await files.readString(stamp)).trim() ==
-            '$executable\n${manifest['stamp']}') {
+            '$executable\n${manifest['stamp']}';
+
+    if (isAlreadyRegistered) {
       return;
     }
 

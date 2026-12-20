@@ -16,10 +16,10 @@ class WindowsScriptFormat {
     final progIds = config.types
         .map(
           (type) =>
-              "    ${_quoted('${config.windowsProgId}.${type.progId}')} = @{ "
-              'Name = ${_quoted(type.name)}; '
-              'Types = @(${type.extensions.map((extension) => _quoted('.$extension')).join(', ')}); '
-              "Icon = ${type.icon == null ? r'$null' : _quoted('${type.id}\\icon.ico')}; "
+              "    ${_powershellQuoted('${config.windowsProgId}.${type.progId}')} = @{ "
+              'Name = ${_powershellQuoted(type.name)}; '
+              'Types = @(${type.extensions.map((extension) => _powershellQuoted('.$extension')).join(', ')}); '
+              "Icon = ${type.icon == null ? r'$null' : _powershellQuoted('${type.id}\\icon.ico')}; "
               "Default = ${type.isDefault ? r'$true' : r'$false'} }",
         )
         .join('\n');
@@ -27,6 +27,7 @@ class WindowsScriptFormat {
       for (final type in config.types)
         for (final extension in type.extensions) '.$extension',
     };
+
     final folders = config.folders;
 
     return '''
@@ -42,17 +43,17 @@ param(
 
 \$ErrorActionPreference = 'Stop'
 
-\$appId = ${_quoted(config.appId)}
-\$appName = ${_quoted(config.appName)}
-\$stamp = ${_quoted(stamp)}
+\$appId = ${_powershellQuoted(config.appId)}
+\$appName = ${_powershellQuoted(config.appName)}
+\$stamp = ${_powershellQuoted(stamp)}
 \$classes = 'HKCU:\\Software\\Classes'
 \$appKey = "\$classes\\Applications\\${config.executable}.exe"
 \$progIds = [ordered]@{
 $progIds
 }
-\$supportedTypes = @(${supportedTypes.map(_quoted).join(', ')})
-\$folderVerb = ${_quoted('${config.windowsProgId}.Open')}
-\$folderLabel = ${folders == null ? r'$null' : _quoted(folders.label)}
+\$supportedTypes = @(${supportedTypes.map(_powershellQuoted).join(', ')})
+\$folderVerb = ${_powershellQuoted('${config.windowsProgId}.Open')}
+\$folderLabel = ${folders == null ? r'$null' : _powershellQuoted(folders.label)}
 \$stampFile = Join-Path \$env:LOCALAPPDATA "\$appId\\open_with.stamp"
 
 function Remove-OpenWith {
@@ -137,5 +138,6 @@ New-Item (Split-Path \$stampFile) -ItemType Directory -Force | Out-Null
 ''';
   }
 
-  static String _quoted(String text) => "'${text.replaceAll("'", "''")}'";
+  static String _powershellQuoted(String text) =>
+      "'${text.replaceAll("'", "''")}'";
 }

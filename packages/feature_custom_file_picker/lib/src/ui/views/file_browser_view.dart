@@ -5,15 +5,14 @@ import 'package:flutter/services.dart';
 
 import '../../domain/entities/file_entry_entity.dart';
 import '../../domain/entities/file_picker_mode_enum.dart';
+import '../components/file_browser_state_component.dart';
 import '../components/file_entries_component.dart';
-import '../components/file_list_message_component.dart';
 import '../components/file_new_folder_component.dart';
 import '../components/file_picker_footer_component.dart';
 import '../components/file_picker_toolbar_component.dart';
 import '../components/file_places_component.dart';
 import '../controllers/file_browser_controller.dart';
 import '../controllers/file_browser_store.dart';
-import '../controllers/file_browser_store_state.dart';
 import '../entities/file_picker_texts_entity.dart';
 
 class FileBrowserView extends StatefulWidget {
@@ -55,19 +54,21 @@ class _FileBrowserViewState extends State<FileBrowserView> {
     super.dispose();
   }
 
-  Future<void> _finish(Future<List<String>?> picking) async {
-    final picked = await picking;
-    if (mounted && picked != null) {
-      widget.onPicked(picked);
+  Future<void> _finishPicking(Future<List<String>?> picking) async {
+    final pickedPaths = await picking;
+
+    if (mounted && pickedPaths != null) {
+      widget.onPicked(pickedPaths);
     }
   }
 
-  void _confirm() => unawaited(_finish(controller.confirm()));
+  void _confirmPicking() => unawaited(_finishPicking(controller.confirm()));
 
-  void _select(FileEntryEntity entry) {
+  void _selectEntry(FileEntryEntity fileEntry) {
     final keyboard = HardwareKeyboard.instance;
+
     controller.select(
-      entry,
+      fileEntry,
       add: keyboard.isControlPressed || keyboard.isMetaPressed,
     );
   }
@@ -76,30 +77,39 @@ class _FileBrowserViewState extends State<FileBrowserView> {
     if (event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
-    final by = switch (event.logicalKey) {
+
+    final step = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowDown => 1,
       LogicalKeyboardKey.arrowUp => -1,
       _ => 0,
     };
-    if (by == 0) {
+
+    if (step == 0) {
       return KeyEventResult.ignored;
     }
-    if (by < 0 && HardwareKeyboard.instance.isAltPressed) {
+
+    if (step < 0 && HardwareKeyboard.instance.isAltPressed) {
       unawaited(controller.up());
+
       return KeyEventResult.handled;
     }
-    controller.move(by);
+
+    controller.move(step);
     WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected());
+
     return KeyEventResult.handled;
   }
 
   void _showSelected() {
     final selected = mounted ? store.selected.lastOrNull : null;
+
     if (selected == null) {
       return;
     }
-    final key = FileEntriesComponent.keyOf(selected) as GlobalObjectKey;
-    if (key.currentContext case final row?) {
+
+    final rowKey = FileEntriesComponent.keyOf(selected) as GlobalObjectKey;
+
+    if (rowKey.currentContext case final row?) {
       for (final policy in [
         ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
         ScrollPositionAlignmentPolicy.keepVisibleAtStart,
@@ -114,114 +124,99 @@ class _FileBrowserViewState extends State<FileBrowserView> {
     final texts = widget.texts;
     final request = store.request;
     final mode = request.mode;
-    final saving = mode == FilePickerModeEnum.save;
+    final isSaving = mode == FilePickerModeEnum.save;
+
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
         listenable: store,
-        builder: (context, child) => Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 190,
-              child: FilePlacesComponent(
-                places: store.places,
-                folder: store.folder,
-                texts: texts,
-                onOpen: controller.open,
+        builder: (context, child) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 190,
+                child: FilePlacesComponent(
+                  places: store.places,
+                  folder: store.folder,
+                  texts: texts,
+                  onOpen: controller.open,
+                ),
               ),
-            ),
-            const VerticalDivider(width: 1),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilePickerToolbarComponent(
-                    folder: store.folder,
-                    search: store.search,
-                    searchFocused: !saving,
-                    hidden: store.hidden,
-                    texts: texts,
-                    onUp: controller.up,
-                    onOpen: controller.open,
-                    onSearch: controller.filter,
-                    onSubmitted: _confirm,
-                    onToggleHidden: controller.toggleHidden,
-                    onNewFolder: saving || mode == FilePickerModeEnum.folder
-                        ? () => controller.nameFolder(on: true)
-                        : null,
-                  ),
-                  if (store.namingFolder)
-                    FileNewFolderComponent(
-                      name: store.folderName,
-                      failed: store.folderFailure != null,
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilePickerToolbarComponent(
+                      folder: store.folder,
+                      search: store.search,
+                      searchFocused: isSaving == false,
+                      hidden: store.hidden,
                       texts: texts,
-                      onCreate: controller.createFolder,
-                      onCancel: () => controller.nameFolder(on: false),
+                      onUp: controller.up,
+                      onOpen: controller.open,
+                      onSearch: controller.filter,
+                      onSubmitted: _confirmPicking,
+                      onToggleHidden: controller.toggleHidden,
+                      onNewFolder: isSaving || mode == FilePickerModeEnum.folder
+                          ? () => controller.nameFolder(on: true)
+                          : null,
                     ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: switch (store.state) {
-                      FileBrowserStoreInitialState() => const SizedBox.shrink(),
-                      FileBrowserStoreLoadingState() => const Center(
-                        child: CircularProgressIndicator(),
+                    if (store.namingFolder)
+                      FileNewFolderComponent(
+                        name: store.folderName,
+                        failed: store.folderFailure != null,
+                        texts: texts,
+                        onCreate: controller.createFolder,
+                        onCancel: () => controller.nameFolder(on: false),
                       ),
-                      FileBrowserStoreFailureState(:final error) =>
-                        FileListMessageComponent(
-                          icon: Icons.error_outline,
-                          text: texts.couldNotOpenFolder,
-                          detail: '$error',
-                          action: TextButton(
-                            onPressed: () => controller.open(store.folder),
-                            child: Text(texts.retry),
-                          ),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: FileBrowserStateComponent(
+                        state: store.state,
+                        texts: texts,
+                        isSelected: store.isSelected,
+                        plugins: controller.plugins,
+                        scroll: store.scroll,
+                        several: mode == FilePickerModeEnum.files,
+                        onRetry: () => controller.open(store.folder),
+                        onSelect: _selectEntry,
+                        onToggle: (fileEntry) =>
+                            controller.select(fileEntry, add: true),
+                        onActivate: (fileEntry) => unawaited(
+                          _finishPicking(controller.activate(fileEntry)),
                         ),
-                      FileBrowserStoreEmptyState() => FileListMessageComponent(
-                        icon: Icons.folder_open_outlined,
-                        text: texts.empty,
                       ),
-                      FileBrowserStoreSuccessState(:final shown) =>
-                        FileEntriesComponent(
-                          entries: shown,
-                          isSelected: store.isSelected,
-                          plugins: controller.plugins,
-                          scroll: store.scroll,
-                          several: mode == FilePickerModeEnum.files,
-                          onSelect: _select,
-                          onToggle: (entry) =>
-                              controller.select(entry, add: true),
-                          onActivate: (entry) =>
-                              unawaited(_finish(controller.activate(entry))),
-                        ),
-                    },
-                  ),
-                  const Divider(height: 1),
-                  FilePickerFooterComponent(
-                    types: request.types,
-                    type: store.type,
-                    replacing: store.replacing,
-                    fileName: saving ? store.fileName : null,
-                    confirmLabel:
-                        request.confirmLabel ??
-                        switch (mode) {
-                          FilePickerModeEnum.file ||
-                          FilePickerModeEnum.files => texts.open,
-                          FilePickerModeEnum.folder => texts.selectFolder,
-                          FilePickerModeEnum.save => texts.save,
-                        },
-                    canConfirm: () => controller.canConfirm,
-                    texts: texts,
-                    onType: controller.setType,
-                    onNameChanged: controller.renamed,
-                    onCancel: widget.onCancel,
-                    onConfirm: _confirm,
-                  ),
-                ],
+                    ),
+                    const Divider(height: 1),
+                    FilePickerFooterComponent(
+                      types: request.types,
+                      type: store.type,
+                      replacing: store.replacing,
+                      fileName: isSaving ? store.fileName : null,
+                      confirmLabel:
+                          request.confirmLabel ??
+                          switch (mode) {
+                            FilePickerModeEnum.file ||
+                            FilePickerModeEnum.files => texts.open,
+                            FilePickerModeEnum.folder => texts.selectFolder,
+                            FilePickerModeEnum.save => texts.save,
+                          },
+                      canConfirm: () => controller.canConfirm,
+                      texts: texts,
+                      onType: controller.setType,
+                      onNameChanged: controller.renamed,
+                      onCancel: widget.onCancel,
+                      onConfirm: _confirmPicking,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

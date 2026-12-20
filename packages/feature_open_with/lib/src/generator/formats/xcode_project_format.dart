@@ -28,17 +28,17 @@ class XcodeProjectFormat {
         continue;
       }
 
-      final fileId = _id('file:$name');
-      final buildId = _id('build:$name');
+      final fileId = _objectId('file:$name');
+      final buildId = _objectId('build:$name');
 
-      text = _inserted(
+      text = _insertLine(
         text,
         after: '/* Begin PBXBuildFile section */\n',
         line:
             '\t\t$buildId /* $name in Resources */ = {isa = PBXBuildFile; '
             'fileRef = $fileId /* $name */; };\n',
       );
-      text = _inserted(
+      text = _insertLine(
         text,
         after: '/* Begin PBXFileReference section */\n',
         line:
@@ -46,12 +46,12 @@ class XcodeProjectFormat {
             'lastKnownFileType = image.icns; name = $name; '
             'path = $iconsFolder/$name; sourceTree = "<group>"; };\n',
       );
-      text = _inserted(
+      text = _insertLine(
         text,
         after: RegExp(r'\t\t\t\t\w{24} /\* Assets\.xcassets \*/,\n'),
         line: '\t\t\t\t$fileId /* $name */,\n',
       );
-      text = _inserted(
+      text = _insertLine(
         text,
         after: RegExp(
           r'\t\t\t\t\w{24} /\* Assets\.xcassets in Resources \*/,\n',
@@ -63,7 +63,7 @@ class XcodeProjectFormat {
     return text;
   }
 
-  static String _inserted(
+  static String _insertLine(
     String text, {
     required Pattern after,
     required String line,
@@ -80,6 +80,6 @@ class XcodeProjectFormat {
   }
 
   /// 24 hex digits, the same for the same name, so a second run finds it.
-  static String _id(String seed) =>
+  static String _objectId(String seed) =>
       '${FnvHashModel(utf8.encode(seed)).hex}C0FFEE00'.toUpperCase();
 }

@@ -19,7 +19,7 @@ class OpenedPathModel {
   }
 
   static List<OpenedPathEntity> listOf(Object? values) => [
-    for (final value in (values as List<Object?>?) ?? const [])
-      OpenedPathModel(value).entity,
+    for (final runnerPath in (values as List<Object?>?) ?? const [])
+      OpenedPathModel(runnerPath).entity,
   ];
 }

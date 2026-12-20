@@ -22,6 +22,7 @@ class EnumNames extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addEnumDeclaration(this, visitor);
   }
 }
@@ -43,6 +44,7 @@ class _Visitor extends SimpleAstVisitor<void> {
       (capital) => '_${capital[0]}',
     );
     final expectedFile = '${words.toLowerCase()}.dart';
+
     if (context.isInLibDir &&
         (withSuffix != name.lexeme || context.fileName != expectedFile)) {
       rule.reportAtToken(name, arguments: [name.lexeme, expectedFile]);

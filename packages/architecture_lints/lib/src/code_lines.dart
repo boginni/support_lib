@@ -19,6 +19,7 @@ class CodeLines {
           token == last ||
           next == null ||
           lineOf(next.offset) != lineOf(token.offset);
+
       if (isLastOnLine && _endsStep(token)) {
         stepLines.add(lineOf(token.offset));
       }

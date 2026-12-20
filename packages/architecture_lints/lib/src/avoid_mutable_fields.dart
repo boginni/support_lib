@@ -56,6 +56,7 @@ class _MutableFieldsVisitor extends SimpleAstVisitor<void> {
   void visitClassDeclaration(ClassDeclaration node) {
     final mustHaveNoMutableFields =
         node.isController || node.isDatasource || node.isRepository;
+
     if (context.isInLibDir && mustHaveNoMutableFields) {
       _reportMutableFields(node);
     }
@@ -64,9 +65,11 @@ class _MutableFieldsVisitor extends SimpleAstVisitor<void> {
   void _reportMutableFields(ClassDeclaration node) {
     final className = node.namePart.typeName.lexeme;
     final instanceFields = node.fieldDeclarations.where((f) => !f.isStatic);
+
     for (final declaration in instanceFields) {
       final isAssignedOnlyByConstructor =
           declaration.fields.isFinal && declaration.fields.lateKeyword == null;
+
       for (final field in declaration.fields.variables) {
         if (!isAssignedOnlyByConstructor) {
           _report(field, className, reason: AvoidMutableFields.reassignable);

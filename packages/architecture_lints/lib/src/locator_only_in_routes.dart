@@ -23,6 +23,7 @@ class LocatorOnlyInRoutes extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addMethodInvocation(this, visitor);
   }
 }
@@ -39,6 +40,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     final isRoute =
         context.fileName.endsWith('_route.dart') ||
         context.fileName == 'main.dart';
+
     if (context.isInLibDir &&
         !isRoute &&
         target is Identifier &&

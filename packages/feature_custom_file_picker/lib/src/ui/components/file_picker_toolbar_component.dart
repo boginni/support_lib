@@ -30,11 +30,13 @@ class FilePickerToolbarComponent extends StatelessWidget {
   final VoidCallback onSubmitted;
   final VoidCallback onToggleHidden;
 
-  // Only where a new folder makes sense: picking a folder, or saving.
+  /// The call behind the new-folder [IconButton], when picking a folder or saving.
   final VoidCallback? onNewFolder;
 
   @override
   Widget build(BuildContext context) {
+    final onNewFolderPressed = onNewFolder;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
       child: Row(
@@ -73,10 +75,10 @@ class FilePickerToolbarComponent extends StatelessWidget {
             icon: const Icon(Icons.visibility_off_outlined, size: 20),
             selectedIcon: const Icon(Icons.visibility_outlined, size: 20),
           ),
-          if (onNewFolder case final onNewFolder?)
+          if (onNewFolderPressed != null)
             IconButton(
               tooltip: texts.newFolder,
-              onPressed: onNewFolder,
+              onPressed: onNewFolderPressed,
               icon: const Icon(Icons.create_new_folder_outlined, size: 20),
             ),
         ],

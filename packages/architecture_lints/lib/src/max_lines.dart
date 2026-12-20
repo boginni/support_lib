@@ -32,6 +32,7 @@ class MaxLines extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
     registry.addMethodDeclaration(this, visitor);
     registry.addConstructorDeclaration(this, visitor);
@@ -75,9 +76,11 @@ class _Visitor extends SimpleAstVisitor<void> {
   void _check(AnnotatedNode node, Token name, {required int most}) {
     final canBeLong =
         context.isEntityOrModel || context.fileName == 'app_dependencies.dart';
+
     if (!context.isInLibDir || canBeLong) {
       return;
     }
+
     final isBuild = node is MethodDeclaration && name.lexeme == 'build';
     final codeLines = CodeLines.of(node, context.currentUnit!.unit.lineInfo);
     final lines = isBuild ? codeLines.code : codeLines.steps;

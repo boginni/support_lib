@@ -36,19 +36,20 @@ class OpenWithGenerator {
   static const linuxIconSizes = [16, 22, 24, 32, 48, 64, 128, 256, 512];
 
   void run() {
-    final pubspec = File(_path('pubspec.yaml')).readAsStringSync();
+    final pubspec = File(_rootPath('pubspec.yaml')).readAsStringSync();
     final config = OpenWithConfigModel(pubspec).entity;
     final icons = {
       for (final type in config.typesWithIcons)
         type.id: IconSizesFormat(
-          _read(type.icon!),
+          _readBytes(type.icon!),
           name: type.icon!,
         ).sized({...linuxIconSizes, ...IcoFormat.sizes, ...IcnsFormat.sizes}),
     };
+
     final appIcon = config.appIcon == null
         ? null
         : IconSizesFormat(
-            _read(config.appIcon!),
+            _readBytes(config.appIcon!),
             name: config.appIcon!,
           ).sized([256])[256]!;
     final mimeInfo = MimeInfoFormat(config).text;
@@ -99,7 +100,7 @@ class OpenWithGenerator {
     String owner,
     Iterable<String> typeFolders,
   ) {
-    final pubspec = File(_path('$owner/pubspec.yaml'));
+    final pubspec = File(_rootPath('$owner/pubspec.yaml'));
     final listed = PubspecAssetsFormat(
       pubspec.readAsStringSync(),
       root: config.assets,
@@ -123,7 +124,7 @@ class OpenWithGenerator {
     String? mimeInfo,
     String stamp,
   ) {
-    final folder = Directory(_path('$owner/${config.assets}'));
+    final folder = Directory(_rootPath('$owner/${config.assets}'));
 
     if (folder.existsSync()) {
       folder.deleteSync(recursive: true);
@@ -184,13 +185,13 @@ class OpenWithGenerator {
     OpenWithConfigEntity config,
     Map<String, Map<int, Uint8List>> icons,
   ) {
-    final plist = File(_path(config.macosInfoPlist));
+    final plist = File(_rootPath(config.macosInfoPlist));
 
     if (!plist.existsSync()) {
       return;
     }
 
-    final iconsFolder = Directory(_path(config.macosIcons))
+    final iconsFolder = Directory(_rootPath(config.macosIcons))
       ..createSync(recursive: true);
 
     for (final MapEntry(key: id, value: sizes) in icons.entries) {
@@ -205,7 +206,7 @@ class OpenWithGenerator {
       InfoPlistFormat(config, plist.readAsStringSync()).text,
     );
 
-    final project = File(_path(config.macosProject));
+    final project = File(_rootPath(config.macosProject));
 
     if (project.existsSync()) {
       final projectFolder = project.parent.parent.path;
@@ -243,8 +244,8 @@ class OpenWithGenerator {
     hasMimeInfo: mimeInfo != null,
   ).text;
 
-  Uint8List _read(String relative) {
-    final file = File(_path(relative));
+  Uint8List _readBytes(String relative) {
+    final file = File(_rootPath(relative));
 
     if (!file.existsSync()) {
       throw OpenWithConfigException('$relative not found');
@@ -253,5 +254,5 @@ class OpenWithGenerator {
     return file.readAsBytesSync();
   }
 
-  String _path(String relative) => '${root.path}/$relative';
+  String _rootPath(String relative) => '${root.path}/$relative';
 }

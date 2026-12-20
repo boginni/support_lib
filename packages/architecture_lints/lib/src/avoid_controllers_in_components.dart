@@ -28,6 +28,7 @@ class AvoidControllersInComponents extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -44,15 +45,18 @@ class _Visitor extends SimpleAstVisitor<void> {
     final isComponent =
         className.endsWith('Component') || className.endsWith('Widget');
     final isAppRoot = context.fileName == 'app_widget.dart';
+
     if (!context.isInLibDir || !isComponent || isAppRoot) {
       return;
     }
+
     for (final declaration in node.fieldDeclarations) {
       for (final field in declaration.fields.variables) {
         final type = field.declaredFragment?.element.type.element;
         final typeName = type?.name ?? '';
         final isLogic =
             typeName.endsWith('Controller') || typeName.endsWith('Repository');
+
         if (isLogic && context.isOwnLibrary(type?.library?.uri)) {
           rule.reportAtToken(
             field.name,

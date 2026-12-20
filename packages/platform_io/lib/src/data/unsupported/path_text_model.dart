@@ -1,4 +1,4 @@
-/// Paths worked out from their text alone, where no file system says more.
+/// A [path] handled from its text alone, without a file system.
 class PathTextModel {
   const PathTextModel(this.path);
 

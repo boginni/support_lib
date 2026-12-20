@@ -26,6 +26,7 @@ class RepositoryReturnsResult extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addClassDeclaration(this, visitor);
   }
 }
@@ -39,11 +40,14 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitClassDeclaration(ClassDeclaration node) {
     final className = node.namePart.typeName.lexeme;
+
     if (!context.isInLibDir || !className.endsWith('Repository')) {
       return;
     }
+
     for (final method in node.methodDeclarations) {
       final type = method.returnType?.type;
+
       if (type.isFuture && !type.isFutureOfResult) {
         rule.reportAtToken(
           method.name,

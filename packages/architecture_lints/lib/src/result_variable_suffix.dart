@@ -25,6 +25,7 @@ class ResultVariableSuffix extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addVariableDeclaration(this, visitor);
     registry.addDeclaredVariablePattern(this, visitor);
     registry.addDeclaredIdentifier(this, visitor);
@@ -51,6 +52,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   void _check(Token name, DartType? type) {
     final hasSuffix = name.lexeme == 'result' || name.lexeme.endsWith('Result');
+
     if (context.isInLibDir && type.isResult && !hasSuffix) {
       rule.reportAtToken(name, arguments: [name.lexeme]);
     }

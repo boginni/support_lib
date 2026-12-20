@@ -12,10 +12,12 @@ class MimeInfoFormat {
 
     for (final type in config.types) {
       for (final mime in type.mimeTypes.where((mime) => mime.isDefined)) {
-        buffer.writeln('  <mime-type type="${_escaped(mime.type)}">');
+        buffer.writeln('  <mime-type type="${_escapedXml(mime.type)}">');
 
         if (mime.comment != null) {
-          buffer.writeln('    <comment>${_escaped(mime.comment!)}</comment>');
+          buffer.writeln(
+            '    <comment>${_escapedXml(mime.comment!)}</comment>',
+          );
         }
 
         if (type.icon != null) {
@@ -24,17 +26,17 @@ class MimeInfoFormat {
 
         if (mime.subClassOf != null) {
           buffer.writeln(
-            '    <sub-class-of type="${_escaped(mime.subClassOf!)}"/>',
+            '    <sub-class-of type="${_escapedXml(mime.subClassOf!)}"/>',
           );
         }
 
         for (final glob in mime.globs) {
-          buffer.writeln('    <glob pattern="${_escaped(glob)}"/>');
+          buffer.writeln('    <glob pattern="${_escapedXml(glob)}"/>');
         }
 
         for (final root in mime.rootXml) {
           buffer.writeln(
-            '    <root-XML namespaceURI="" localName="${_escaped(root)}"/>',
+            '    <root-XML namespaceURI="" localName="${_escapedXml(root)}"/>',
           );
         }
 
@@ -53,7 +55,7 @@ class MimeInfoFormat {
         '</mime-info>\n';
   }
 
-  static String _escaped(String text) => text
+  static String _escapedXml(String text) => text
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')

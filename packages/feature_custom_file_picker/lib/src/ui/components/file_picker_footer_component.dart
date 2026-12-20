@@ -31,21 +31,24 @@ class FilePickerFooterComponent extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
-  // Only when saving.
+  /// The [TextField]'s controller for the file's name, only when saving.
   final TextEditingController? fileName;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final fileNameController = fileName;
+    final replacingPath = replacing;
+
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          if (fileName case final fileName?)
+          if (fileNameController != null)
             TextField(
-              controller: fileName,
+              controller: fileNameController,
               autofocus: true,
               onChanged: (_) => onNameChanged(),
               onSubmitted: (_) => onConfirm(),
@@ -55,9 +58,9 @@ class FilePickerFooterComponent extends StatelessWidget {
                 labelText: texts.fileName,
               ),
             ),
-          if (replacing case final replacing?)
+          if (replacingPath != null)
             Text(
-              texts.alreadyExists(p.basename(replacing)),
+              texts.alreadyExists(p.basename(replacingPath)),
               style: TextStyle(color: theme.colorScheme.error),
             ),
           Row(
@@ -70,10 +73,15 @@ class FilePickerFooterComponent extends StatelessWidget {
                       ? DropdownButton<FileTypeGroupEntity>(
                           isDense: true,
                           value: type,
-                          onChanged: (t) => t == null ? null : onType(t),
+                          onChanged: (selectedType) => selectedType == null
+                              ? null
+                              : onType(selectedType),
                           items: [
-                            for (final t in types)
-                              DropdownMenuItem(value: t, child: Text(t.label)),
+                            for (final typeGroup in types)
+                              DropdownMenuItem(
+                                value: typeGroup,
+                                child: Text(typeGroup.label),
+                              ),
                           ],
                         )
                       : Text(
@@ -86,7 +94,9 @@ class FilePickerFooterComponent extends StatelessWidget {
               TextButton(onPressed: onCancel, child: Text(texts.cancel)),
               FilledButton(
                 onPressed: canConfirm() ? onConfirm : null,
-                child: Text(replacing == null ? confirmLabel : texts.replace),
+                child: Text(
+                  replacingPath == null ? confirmLabel : texts.replace,
+                ),
               ),
             ],
           ),

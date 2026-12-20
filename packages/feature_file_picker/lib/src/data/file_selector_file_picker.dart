@@ -20,7 +20,7 @@ class FileSelectorFilePicker implements FilePicker {
       confirmButtonText: confirmLabel,
     );
 
-    return file == null ? null : _picked(file);
+    return file == null ? null : _toPickedFile(file);
   }
 
   @override
@@ -35,7 +35,7 @@ class FileSelectorFilePicker implements FilePicker {
       confirmButtonText: confirmLabel,
     );
 
-    return [for (final file in files) _picked(file)];
+    return [for (final file in files) _toPickedFile(file)];
   }
 
   @override
@@ -66,8 +66,10 @@ class FileSelectorFilePicker implements FilePicker {
     return location?.path;
   }
 
-  /// iOS filters by Apple's type identifiers alone, and an extension of no
-  /// registered type (a SoundFont's, a score's) has none: there every file
+  /// Builds an [XTypeGroup] for each [FileTypeGroupEntity].
+  ///
+  /// QUIRK: iOS filters by Apple's type identifiers alone, and an extension of
+  /// no registered type (a SoundFont's, a score's) has none: there every file
   /// can be picked, and only the extension tells.
   static List<XTypeGroup> _typeGroups(List<FileTypeGroupEntity> types) => [
     for (final type in types)
@@ -80,6 +82,6 @@ class FileSelectorFilePicker implements FilePicker {
       ),
   ];
 
-  static PickedFileEntity _picked(XFile file) =>
+  static PickedFileEntity _toPickedFile(XFile file) =>
       PickedFileEntity(path: file.path, name: file.name);
 }

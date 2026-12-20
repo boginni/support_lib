@@ -52,6 +52,7 @@ class _PrivateMethodsVisitor extends SimpleAstVisitor<void> {
     final privateMethods = node.methodDeclarations.where(
       (method) => method.name.lexeme.startsWith('_'),
     );
+
     for (final method in privateMethods) {
       rule.reportAtToken(
         method.name,

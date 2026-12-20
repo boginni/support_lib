@@ -102,6 +102,7 @@ class _Visitor extends SimpleAstVisitor<void> {
           _reportMethod(member, className, 'is a setter: its field is public');
         case MethodDeclaration():
           final changes = _FieldChangeFinder(fieldNames);
+
           member.body.accept(changes);
 
           final change = changes.change;
@@ -109,6 +110,7 @@ class _Visitor extends SimpleAstVisitor<void> {
           if (change != null) {
             _reportMethod(member, className, change);
           }
+
         default:
           break;
       }

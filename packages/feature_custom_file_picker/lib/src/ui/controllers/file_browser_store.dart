@@ -43,14 +43,17 @@ class FileBrowserStore extends ChangeNotifier {
 
   Object? get folderFailure => _folderFailure;
 
-  // The file a save would overwrite, waiting for a second confirmation.
+  /// The path a save would overwrite, awaiting confirmation until [update] clears it.
   String? get replacing => _replacing;
 
-  // The picker left the screen while something slow was going on.
+  /// Whether [dispose] ran, the picker gone while something slow went on.
   bool get closed => _closed;
 
-  bool isSelected(FileEntryEntity entry) =>
-      _selected.any((s) => s.path == entry.path);
+  /// Whether the picker is still on screen, the opposite of [closed].
+  bool get isOpen => _closed == false;
+
+  bool isSelected(FileEntryEntity fileEntry) =>
+      _selected.any((s) => s.path == fileEntry.path);
 
   void update({
     FileBrowserStoreState? state,

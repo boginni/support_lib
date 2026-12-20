@@ -25,6 +25,7 @@ class AvoidDartIo extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry
       ..addImportDirective(this, visitor)
       ..addExportDirective(this, visitor);

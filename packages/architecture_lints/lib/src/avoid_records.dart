@@ -24,6 +24,7 @@ class AvoidRecords extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addRecordTypeAnnotation(this, visitor);
     registry.addRecordLiteral(this, visitor);
     registry.addRecordPattern(this, visitor);

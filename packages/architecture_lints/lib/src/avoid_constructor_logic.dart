@@ -23,6 +23,7 @@ class AvoidConstructorLogic extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addConstructorDeclaration(this, visitor);
   }
 }
@@ -36,8 +37,10 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     final isParsing = node.factoryKeyword != null && context.isEntityOrModel;
+
     if (context.isInLibDir && !isParsing && node.body is BlockFunctionBody) {
       final className = node.declaredFragment?.element.enclosingElement.name;
+
       rule.reportAtNode(node.parameters, arguments: [className ?? '']);
     }
   }

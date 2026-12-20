@@ -19,7 +19,7 @@ class FilePlacesComponent extends StatelessWidget {
   final String folder;
   final FilePickerTextsEntity? texts;
 
-  // For a page that shows the places without the rest of the picker's texts.
+  /// The [places]' names, for a page that shows them without [texts].
   final Map<FilePlaceKindEnum, String> names;
   final ValueChanged<String> onOpen;
 
@@ -41,11 +41,11 @@ class FilePlacesComponent extends StatelessWidget {
               selectedTileColor: Theme.of(
                 context,
               ).colorScheme.secondaryContainer,
-              leading: Icon(_icon(place.kind), size: 20),
+              leading: Icon(_placeIcon(place.kind), size: 20),
               title: Text(
                 names[place.kind] ??
                     texts?.places[place.kind] ??
-                    _name(place.path),
+                    _folderName(place.path),
                 overflow: TextOverflow.ellipsis,
               ),
               onTap: () => onOpen(place.path),
@@ -55,12 +55,13 @@ class FilePlacesComponent extends StatelessWidget {
     );
   }
 
-  static String _name(String path) {
+  static String _folderName(String path) {
     final name = p.basename(path);
+
     return name.isEmpty ? path : name;
   }
 
-  static IconData _icon(FilePlaceKindEnum kind) => switch (kind) {
+  static IconData _placeIcon(FilePlaceKindEnum kind) => switch (kind) {
     FilePlaceKindEnum.home => Icons.home_outlined,
     FilePlaceKindEnum.desktop => Icons.desktop_windows_outlined,
     FilePlaceKindEnum.documents => Icons.description_outlined,

@@ -1,3 +1,56 @@
+plugins:
+  architecture_lints:
+    path: packages/architecture_lints
+    diagnostics:
+      assets_in_assets_package: true
+      avoid_arrow_builders: true
+      avoid_comments: true
+      avoid_constructor_logic: true
+      avoid_controllers_in_components: true
+      avoid_dart_io: true
+      avoid_hardcoded_text: true
+      avoid_if_wrapping_if: true
+      avoid_implementation_types: true
+      avoid_map_entry_pattern: true
+      avoid_mutable_fields: true
+      avoid_negated_if: true
+      avoid_nested_ternary: true
+      avoid_one_letter_names: true
+      avoid_private_repository_methods: true
+      avoid_records: true
+      avoid_static_classes: true
+      avoid_static_values: true
+      avoid_widget_methods: true
+      avoid_widget_variables: true
+      blank_line_after_brace: true
+      blank_line_after_variables: true
+      blank_line_around_collection_for: true
+      blank_line_before_control_flow: true
+      blank_line_before_last_return: true
+      class_says_what: true
+      const_controllers: true
+      data_store_holds_state: true
+      doc_comment_shape: true
+      enum_names: true
+      factory_without_io: true
+      handle_every_result: true
+      locator_only_in_routes: true
+      max_lines: true
+      max_two_plain_checks: true
+      name_what_it_is: true
+      one_class_per_ui_file: true
+      plain_collection_elements: true
+      private_method_says_what: true
+      records_in_records_folder: true
+      repository_methods_return_future: true
+      repository_returns_result: true
+      repository_takes_no_functions: true
+      respect_layers: true
+      result_variable_suffix: true
+      store_starts_initial: true
+      store_state_names: true
+      use_caught_error: true
+
 include: package:flutter_lints/flutter.yaml
 formatter:
   trailing_commas: preserve

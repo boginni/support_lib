@@ -20,6 +20,7 @@ class AvoidHardcodedText extends ArchitectureRule {
     RuleContext context,
   ) {
     final visitor = _Visitor(this, context);
+
     registry.addInstanceCreationExpression(this, visitor);
   }
 }
@@ -34,6 +35,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final text = node.argumentList.arguments.firstOrNull?.argumentExpression;
     final isText = node.constructorName.type.name.lexeme == 'Text';
+
     if (context.isInLibDir &&
         isText &&
         text is StringLiteral &&

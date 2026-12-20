@@ -9,17 +9,19 @@ import '../../domain/entities/file_stat_entity.dart';
 import '../../domain/exceptions/local_file_exception.dart';
 import '../unsupported/path_text_model.dart';
 
-/// A browser has no files, only URLs: a file picked is a `blob:` URL, gone
-/// when the page reloads; an asset or a download is `http(s):`. They are
-/// read, never written. A URL is said to exist once it has been read in this
-/// page, as a browser can't tell without fetching it.
+const _readOnlyMessage = 'A browser can only read files';
+
+/// A [FileSystemDatasource] that reads URLs, as a browser has no files.
+///
+/// QUIRK: a file picked is a `blob:` URL, gone when the page reloads; an
+/// asset or a download is `http(s):`. They are read, never written. A URL is
+/// said to exist once it has been read in this page, as a browser can't tell
+/// without fetching it.
 class WebFileSystemDatasource implements FileSystemDatasource {
   WebFileSystemDatasource({required this.readPaths});
 
-  /// The URLs read in this page.
+  /// The URLs [readBytes] has read in this page, so [fileExists] knows them.
   final Set<String> readPaths;
-
-  static const _message = 'A browser can only read files';
 
   @override
   bool get isWritable => false;
@@ -34,7 +36,7 @@ class WebFileSystemDatasource implements FileSystemDatasource {
       throw LocalFileException('$e', path: path);
     }
 
-    if (!response.ok) {
+    if (response.ok == false) {
       throw LocalFileException(
         'The browser answered ${response.status}',
         path: path,
@@ -54,7 +56,7 @@ class WebFileSystemDatasource implements FileSystemDatasource {
 
   @override
   Future<void> writeString(String path, String text) async =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
   bool fileExists(String path) => readPaths.contains(path);
@@ -67,31 +69,31 @@ class WebFileSystemDatasource implements FileSystemDatasource {
 
   @override
   Future<void> createFolder(String path) async =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
   List<String> listFolder(String path) =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
-  Future<void> copyFile(String from, String to) async =>
-      throw LocalFileException(_message, path: from);
+  Future<void> copyFile(String sourcePath, String targetPath) async =>
+      throw LocalFileException(_readOnlyMessage, path: sourcePath);
 
   @override
-  Future<void> rename(String from, String to) async =>
-      throw LocalFileException(_message, path: from);
+  Future<void> rename(String sourcePath, String targetPath) async =>
+      throw LocalFileException(_readOnlyMessage, path: sourcePath);
 
   @override
   Future<void> deleteFile(String path) async =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
   Future<void> deleteFolder(String path) async =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
   Future<void> setLastModified(String path, DateTime time) async =>
-      throw LocalFileException(_message, path: path);
+      throw LocalFileException(_readOnlyMessage, path: path);
 
   @override
   String parentOf(String path) => PathTextModel(path).parent;

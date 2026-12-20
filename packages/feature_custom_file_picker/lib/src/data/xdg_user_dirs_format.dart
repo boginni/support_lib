@@ -1,7 +1,11 @@
 import '../domain/entities/file_place_kind_enum.dart';
 
-// Linux names the user's folders in their language, in user-dirs.dirs.
-abstract final class XdgUserDirs {
+/// The user-dirs.dirs format, which [parse] reads for the user's folders.
+///
+/// QUIRK: Linux names the user's folders there, in the user's language.
+class XdgUserDirsFormat {
+  const XdgUserDirsFormat();
+
   static const _kinds = {
     'DESKTOP': FilePlaceKindEnum.desktop,
     'DOCUMENTS': FilePlaceKindEnum.documents,
@@ -16,7 +20,7 @@ abstract final class XdgUserDirs {
     multiLine: true,
   );
 
-  static Map<FilePlaceKindEnum, String> parse(
+  Map<FilePlaceKindEnum, String> parse(
     String text, {
     required String home,
   }) => {

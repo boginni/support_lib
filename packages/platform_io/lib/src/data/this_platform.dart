@@ -8,7 +8,7 @@ import 'unsupported/inline_background_work_datasource.dart';
 import 'unsupported/unsupported_file_system_datasource.dart';
 import 'unsupported/unsupported_process_datasource.dart';
 
-/// Neither dart:io nor the browser.
+/// Returns a [HostPlatformDatasource] where there is neither dart:io nor a browser.
 HostPlatformDatasource hostPlatform() =>
     const FixedHostPlatformDatasource(HostPlatformEnum.other);
 
