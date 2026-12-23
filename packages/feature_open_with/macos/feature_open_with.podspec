@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary          = 'Files and folders opened with the app from Finder.'
   s.homepage         = 'https://example.com/feature_open_with'
   s.license          = { :type => 'Proprietary', :file => '../LICENSE' }
-  s.author           = { 'feature_support_lib' => 'none' }
+  s.author           = { 'support_lib' => 'none' }
   s.source           = { :path => '.' }
   s.source_files     = 'feature_open_with/Sources/feature_open_with/**/*.swift'
   s.dependency 'FlutterMacOS'

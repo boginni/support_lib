@@ -1,4 +1,4 @@
-# architecture_lints in feature_support_lib (2026-12-20)
+# architecture_lints in support_lib (2026-12-20)
 
 This repo didn't use its own plugin. `analysis_options.yaml` now turns on all
 48 rules (`path: packages/architecture_lints`). Nothing is excluded.

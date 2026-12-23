@@ -13,7 +13,7 @@ rule wanted (`false`, or no line, leaves it out). It isn't a dependency in
 ```yaml
 plugins:
   architecture_lints:
-    path: ../feature_support_lib/packages/architecture_lints
+    path: ../support_lib/packages/architecture_lints
     diagnostics:
       avoid_records: true
 ```

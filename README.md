@@ -1,4 +1,4 @@
-# feature_support_lib
+# support_lib
 
 Packages shared by every project: the common infrastructure (results and failures, typed routes) and features that more than one app needs (file picking). It grows one package at a time, as projects need them.
 
@@ -22,7 +22,7 @@ Projects sit next to this repo and depend on it by path:
 ```yaml
 dependencies:
   feature_file_picker:
-    path: ../feature_support_lib/packages/feature_file_picker
+    path: ../support_lib/packages/feature_file_picker
 ```
 
 Projects build against whatever is in this folder, uncommitted changes included. Once the repo has a remote, switch to git dependencies pinned to a tag, so each project picks when to move to a new version:

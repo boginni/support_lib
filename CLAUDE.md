@@ -23,7 +23,7 @@ The projects that use these packages:
 - `../ec2_manager` and `../project_tracker` (`feature_program_logos`)
 - `../feature_lib` (`error_handler_with_result` in its feature packages too, so a change there reaches every project using those; `feature_url_opener` in its `feature_auth`)
 - Every project below and above (`architecture_lints`, through `plugins:` in their `analysis_options.yaml`: a stricter rule there shows up as warnings, never as a broken build). List them with `grep -l architecture_lints ../*/analysis_options.yaml ../*/xpackages/*/analysis_options.yaml`
-- `error_handler_with_result` and `custom_go_router`: every Flutter project next to this folder built from `../app_template`, and the template itself. List them with `grep -l feature_support_lib ../*/pubspec.yaml ../*/packages/*/pubspec.yaml ../*/xpackages/*/pubspec.yaml`. `../vaibe_roles` still has its own copies: its GitHub job can't reach this folder.
+- `error_handler_with_result` and `custom_go_router`: every Flutter project next to this folder built from `../app_template`, and the template itself. List them with `grep -l support_lib ../*/pubspec.yaml ../*/packages/*/pubspec.yaml ../*/xpackages/*/pubspec.yaml`. `../vaibe_roles` still has its own copies: its GitHub job can't reach this folder.
 
 Add a project here when it starts depending on a package. A change here can break any of them, so:
 - **After changing a package's API,** run `flutter analyze` (and the tests that touch it) in every project that depends on it. Report what broke. Don't fix a project unasked: another session may be working in it.
