@@ -10,6 +10,7 @@ Packages shared by every project: the common infrastructure (results and failure
 | `feature_url_opener` | Opens a link outside the app, in the browser or the app that handles it (`UrlOpener`, `UrlLauncherUrlOpener`). |
 | `feature_open_with` | "Open with" on desktops: the files and folders opened with the app, one copy running, the types and icons declared in `pubspec.yaml` (`dart run feature_open_with:generate`) and the app registered with the system (`OpenWithReceiver`, `OpenWithRegistration`). |
 | `feature_custom_file_picker` | The same `FilePicker`, drawn by the app, with plugins for icons and previews in its rows (`CustomFilePicker`, `FilePickerPlugin`). |
+| `feature_program_logos` | Logos for programs by process name (Python, Dart, Caddy, PostgreSQL, parts of Linux…): the SVGs, `ProgramLogoFormat` (which logo a name gets) and `ProgramLogoWidget`. |
 | `architecture_lints` | The architecture rules as linters, run by `dart analyze`. Turned on in each project's `analysis_options.yaml`, not a dependency. |
 
 Not here: assets, design tokens and design-system widgets. They grow with each project and stay in it.

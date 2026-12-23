@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `CustomFilePicker.showsHiddenFiles` (false by default): whether hidden files (`.env`…) show the first time; after that the picker remembers the toolbar's toggle.
 - `FileBrowserStore.isOpen`, the opposite of `closed`, so a check needs no `!`.
 - Internal, for `architecture_lints`: `XdgUserDirs` is `XdgUserDirsFormat`, created
   with `const`; `FileEntryComponent`, `FilePathComponent` and `FileBrowserView`

@@ -1,0 +1,23 @@
+name: feature_program_logos
+description: "Which program a process is, by its name: the logo of its runtime (Python, Dart, Node), tool (git, docker) or part of the system, as SVG assets."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.0.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/programs/

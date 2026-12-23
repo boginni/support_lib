@@ -12,6 +12,7 @@ workspace:
   - packages/platform_io
   - packages/feature_url_opener
   - packages/feature_open_with
+  - packages/feature_program_logos
 
 dev_dependencies:
   flutter_lints: ^6.0.0

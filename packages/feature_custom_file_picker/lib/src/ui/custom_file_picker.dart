@@ -12,7 +12,8 @@ import 'entities/file_picker_texts_entity.dart';
 import 'plugins/file_picker_plugin.dart';
 import 'views/file_browser_view.dart';
 
-/// A [FilePicker] drawn in a [Dialog], remembering the folder last picked from.
+/// A [FilePicker] drawn in a [Dialog], remembering the folder last picked from
+/// and whether hidden files were shown, starting from [showsHiddenFiles].
 ///
 /// QUIRK: keep one for the whole app, or it forgets that folder.
 class CustomFilePicker implements FilePicker {
@@ -21,14 +22,17 @@ class CustomFilePicker implements FilePicker {
     required this.texts,
     this.plugins = const [],
     this.source = const LocalFileBrowserSource(),
+    this.showsHiddenFiles = false,
   });
 
   final GlobalKey<NavigatorState> navigatorKey;
   final FilePickerTextsEntity Function(BuildContext context) texts;
   final List<FilePickerPlugin> plugins;
   final FileBrowserSource source;
+  final bool showsHiddenFiles;
 
   String? _lastFolder;
+  bool? _lastShowsHiddenFiles;
 
   @override
   Future<PickedFileEntity?> pickFile({
@@ -106,8 +110,10 @@ class CustomFilePicker implements FilePicker {
       throw StateError('The navigator of CustomFilePicker is not on screen');
     }
 
+    final store = FileBrowserStore(request)
+      ..update(hidden: _lastShowsHiddenFiles ?? showsHiddenFiles);
     final controller = FileBrowserController(
-      store: FileBrowserStore(request),
+      store: store,
       source: source,
       plugins: plugins,
     );
@@ -129,6 +135,7 @@ class CustomFilePicker implements FilePicker {
       },
     );
 
+    _lastShowsHiddenFiles = store.hidden;
     controller.close();
 
     if (pickedPaths == null || pickedPaths.isEmpty) {

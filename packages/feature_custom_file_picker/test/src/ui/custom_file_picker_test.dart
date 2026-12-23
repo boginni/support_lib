@@ -38,6 +38,7 @@ void main() {
   Future<CustomFilePicker> pump(
     WidgetTester tester, {
     List<FilePickerPlugin> plugins = const [],
+    bool showsHiddenFiles = false,
   }) async {
     await tester.binding.setSurfaceSize(const Size(1100, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -48,6 +49,7 @@ void main() {
       navigatorKey: navigator,
       texts: (_) => textsFixture,
       plugins: plugins,
+      showsHiddenFiles: showsHiddenFiles,
       source: FakeFileBrowserSource({
         '/home': ['music/', 'readme.txt', 'old.mid'],
         '/home/music': ['a.mid', 'b.mid', 'c.mp3', '.secret.mid'],
@@ -220,6 +222,23 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       await picked;
+    },
+  );
+
+  testWidgets(
+    'given a picker that shows hidden files '
+    'when a folder is opened '
+    'then its hidden files show too',
+    (tester) async {
+      final picker = await pump(tester, showsHiddenFiles: true);
+      final picked = picker.pickFile(initialDirectory: '/home/music');
+      await tester.pumpAndSettle();
+
+      expect(find.text('.secret.mid'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await picked, isNull);
     },
   );
 }
